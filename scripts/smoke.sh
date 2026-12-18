@@ -48,7 +48,7 @@ STUB
 chmod +x "$runtime/plasma-apply-wallpaperimage"
 export RANIEL_MOCK_WALLPAPER=1
 timeout 8 qs -p "$PWD/launcher-test.qml" 2>&1 | tee "$runtime/launcher"
-test "$(cat "$runtime/applied")" = "$XDG_DATA_HOME/wallpapers/sample.png"
+test "$(tail -n 1 "$runtime/applied")" = "$XDG_DATA_HOME/wallpapers/sample.png"
 grep -q 'Launcher passed' "$runtime/launcher"
 if grep -E 'TypeError|ReferenceError|Binding loop|Error: |Cannot assign' "$runtime/launcher"; then exit 1; fi
 RANIEL_RESTORE_TEST=1 timeout 4 qs -p "$PWD/launcher-test.qml" 2>&1 | tee "$runtime/restore"

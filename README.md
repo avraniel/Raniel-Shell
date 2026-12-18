@@ -47,7 +47,7 @@ Hover at the bottom center to reveal the launcher. Click the search field to typ
 
 Star an app to add it to Favorites. Recent contains the last ten distinct apps requested through this launcher. Both lists store only desktop IDs in `$XDG_CONFIG_HOME/raniel-shell/launcher.ini` (normally `~/.config/raniel-shell/launcher.ini`). Remove that file after stopping the shell to clear both lists.
 
-Wallpapers browses images directly inside your XDG Pictures/Wallpapers folder and local and system wallpaper packages. Click a thumbnail to apply it immediately. Scroll the mouse wheel over the gallery or use Right/Down for next and Left/Up for previous. Browsing only previews images. To apply the highlighted image, click **Apply wallpaper**. Either action to apply a wallpaper runs `plasma-apply-wallpaperimage`. This changes the Plasma session wallpaper and may affect multiple displays. Closing the shell leaves that choice in place. Use Plasma desktop settings to restore the previous image.
+Wallpapers browses images directly inside your XDG Pictures/Wallpapers folder and local and system wallpaper packages. Scroll the mouse wheel over the gallery or use Right/Down for next and Left/Up for previous. After about 80 ms without another scroll step, Raniel applies the highlighted wallpaper so the desktop follows the selection; the **Apply wallpaper** button applies it immediately. Fast scrolling is coalesced to the latest selection while Plasma finishes an apply. This runs `plasma-apply-wallpaperimage`, changes the Plasma session wallpaper and may affect multiple displays. Closing the shell leaves that choice in place. Use Plasma desktop settings to restore the previous image.
 
 ## Quick controls
 
@@ -61,7 +61,7 @@ Move the pointer to the top-center strip (8 logical pixels high by default) to r
 - Media prefers a playing MPRIS player and shows album art, previous, play/pause and next controls. The 48-bar visualizer uses CAVA with the PulseAudio output monitor (including PipeWire-Pulse) while playing on the Media tab. Reduced motion disables the visualizer.
 - Performance uses Python 3 to sample CPU and RAM from /proc and CPU temperature from Linux thermal zones or hwmon. A dash indicates missing data.
 - Workspaces shows numbered KWin desktops. Click a tile to switch via qdbus6.
-- Dashboard displays local time, the current month, a mini-player and weather. Click the artwork to open Media. While Dashboard is open, curl requests current conditions from [Open-Meteo](https://open-meteo.com/) with fixed London coordinates. Change `city` and `coordinates` in `modules/dashboard/Services.qml` to select another location. All outputs share a 15-minute cache. Set `weatherEnabled` to false in Dashboard.qml to disable requests.
+- Dashboard displays local time, the current month, a mini-player and weather. Click the artwork to open Media. While Dashboard is open, curl requests current conditions from [Open-Meteo](https://open-meteo.com/) with fixed Boulogne-Billancourt coordinates. Change `city` and `coordinates` in `modules/dashboard/Services.qml` to select another location. All outputs share a 15-minute cache. Set `weatherEnabled` to false in Dashboard.qml to disable requests.
 
 ## Dependencies and installation
 

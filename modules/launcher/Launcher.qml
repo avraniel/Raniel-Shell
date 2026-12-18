@@ -56,22 +56,37 @@ Item {
     Timer { id: typingGrace; interval: 1400; onTriggered: if (!hover.hovered) root.close() }
     function close() {
         typingGrace.stop()
+        wallpaperApply.stop()
         expanded = false
         search.focus = false
         dismiss.stop()
     }
-    function choose(index: int) {
+    function choose(index: int) { selectIndex(index, false) }
+    function browse(index: int) { selectIndex(index, true) }
+    function selectIndex(index: int, previewWallpaper: bool) {
         selection = Math.max(0, Math.min(matches.length - 1, index))
         if (wallpaper && gallery) gallery.seek(selection)
         else if (apps) apps.positionViewAtIndex(selection, ListView.Contain)
+        if (previewWallpaper && wallpaper && current) wallpaperApply.restart()
     }
     function activate() {
         if (!current) return
-        if (wallpaper) catalog.setWallpaper(current)
+        if (wallpaper) {
+            wallpaperApply.stop()
+            catalog.setWallpaper(current)
+        }
         else {
             catalog.launch(current)
             close()
         }
+    }
+    // Applying a wallpaper is relatively expensive. Wait for a brief pause in
+    // navigation, then apply only the latest highlighted image.
+    Timer {
+        id: wallpaperApply
+        interval: 80
+        onTriggered: if (root.expanded && root.wallpaper && root.current)
+            root.catalog.setWallpaper(root.current)
     }
     onMatchesChanged: if (expanded) choose(0)
     onModeChanged: {
@@ -283,6 +298,7 @@ Item {
                 const next = Math.max(0, Math.min(count - 1, targetIndex - delta))
                 root.selection = Math.round(next)
                 seek(root.instant ? root.selection : next)
+                wallpaperApply.restart()
                 if (next !== root.selection) snap.restart()
             }
             Timer { id: snap; interval: 100; onTriggered: gallery.seek(root.selection) }
@@ -335,8 +351,14 @@ Item {
                     if (!hover.hovered) { dismiss.stop(); typingGrace.restart() }
                     event.accepted = true
                     if (event.key === Qt.Key_Escape) root.close()
-                    else if (event.key === Qt.Key_Down || (root.wallpaper && event.key === Qt.Key_Right)) root.choose(root.selection + 1)
-                    else if (event.key === Qt.Key_Up || (root.wallpaper && event.key === Qt.Key_Left)) root.choose(root.selection - 1)
+                    else if (event.key === Qt.Key_Down || (root.wallpaper && event.key === Qt.Key_Right)) {
+                        if (root.wallpaper) root.browse(root.selection + 1)
+                        else root.choose(root.selection + 1)
+                    }
+                    else if (event.key === Qt.Key_Up || (root.wallpaper && event.key === Qt.Key_Left)) {
+                        if (root.wallpaper) root.browse(root.selection - 1)
+                        else root.choose(root.selection - 1)
+                    }
                     else if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return) {
                         if (!root.wallpaper && !event.isAutoRepeat) root.activate()
                     }

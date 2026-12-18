@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import Quickshell
+import "modules/core"
 import "modules/launcher"
 
 ShellRoot {
@@ -89,6 +90,10 @@ ShellRoot {
                 if (tick === 28 && Quickshell.env("RANIEL_MOCK_WALLPAPER") === "1") {
                     const gallery = pointer.findChild(menu, "wallpaperGallery")
                     if (Math.abs(gallery.contentX + gallery.inset) > 5) throw Error("Reverse scroll did not settle")
+                }
+                if (tick === 29 && Quickshell.env("RANIEL_MOCK_WALLPAPER") === "1") {
+                    if (!Style.wallpaperPath.endsWith("/sample.png"))
+                        throw Error("Scrolling did not apply the highlighted wallpaper")
                 }
                 if (tick === 30 && Quickshell.env("RANIEL_MOCK_WALLPAPER") === "1")
                     pointer.mouseClick(menu, 520, 120)

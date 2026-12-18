@@ -10,6 +10,7 @@ Item {
         .sort((a, b) => a.name.localeCompare(b.name))
     property var wallpapers: []
     property string message: ""
+    property string pendingWallpaper: ""
     Timer { id: clearMessage; interval: 1800; onTriggered: catalog.message = "" }
     readonly property alias favorites: store.favorites
     readonly property alias recent: store.recent
@@ -32,10 +33,18 @@ Item {
         if (!scanFiles.running) scanFiles.running = true
     }
     function setWallpaper(entry) {
-        if (!entry || apply.running) return
+        if (!entry) return
         clearMessage.stop()
         message = "Applying…"
-        apply.command = ["plasma-apply-wallpaperimage", entry.path]
+        if (apply.running) {
+            // Keep only the newest choice while Plasma is applying an image.
+            pendingWallpaper = entry.path
+            return
+        }
+        startWallpaper(entry.path)
+    }
+    function startWallpaper(path) {
+        apply.command = ["plasma-apply-wallpaperimage", path]
         apply.running = true
     }
     Process {
@@ -48,6 +57,12 @@ Item {
     Process {
         id: apply
         onExited: code => {
+            const next = catalog.pendingWallpaper
+            catalog.pendingWallpaper = ""
+            if (next && next !== apply.command[1]) {
+                catalog.startWallpaper(next)
+                return
+            }
             if (code === 0) {
                 Style.wallpaperPath = apply.command[1]
                 Style.refreshAccent()
