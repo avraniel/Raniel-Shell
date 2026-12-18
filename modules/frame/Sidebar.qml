@@ -7,6 +7,9 @@ import Quickshell.Services.UPower
 Item {
     id: rail
     required property Workspaces workspaces
+    property bool showTray: true
+    property bool compactTray: false
+    signal settingsRequested()
     property date now: new Date()
     Timer { running: true; repeat: true; interval: 1000; onTriggered: rail.now = new Date() }
 
@@ -70,7 +73,12 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 20
-        spacing: 16
+        spacing: 12
+        SystemTray {
+            anchors.horizontalCenter: parent.horizontalCenter
+            trayEnabled: rail.showTray
+            compact: rail.compactTray
+        }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(rail.now, "hh\nmm")
@@ -86,6 +94,19 @@ Item {
             available: UPower.displayDevice?.ready ?? false
             iconName: UPower.onBattery ? "battery" : "ac-adapter"
             fallback: UPower.onBattery ? "BAT" : "AC"
+        }
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 36; height: 36; radius: 13
+            color: gear.containsMouse ? "#59323f" : "#282129"
+            Text { anchors.centerIn: parent; text: "⚙"; color: "#ff8992"; font.pixelSize: 24 }
+            MouseArea {
+                id: gear
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: rail.settingsRequested()
+            }
         }
     }
 
