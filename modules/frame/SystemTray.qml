@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Quickshell
-import Quickshell.Services.SystemTray
+import Quickshell.Services.SystemTray as TrayService
 
 Item {
     id: root
@@ -21,7 +21,7 @@ Item {
         clip: true
         interactive: contentHeight > height
         boundsBehavior: Flickable.StopAtBounds
-        model: root.trayEnabled ? SystemTray.items : null
+        model: root.trayEnabled ? TrayService.SystemTray.items : null
 
         delegate: Item {
             id: entry
