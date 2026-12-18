@@ -1,4 +1,6 @@
 """Read-only Plasma event bridge. Never own a notification service or log payloads."""
+import configparser
+from pathlib import Path
 import json
 import os
 import sys
@@ -28,6 +30,28 @@ def notification(args):
         return None
     return dict(kind='notice', number=number, previous=previous,
                 app=app[:80], title=title[:200])
+
+
+def native_popups_disabled(hints, config=None):
+    """Only take over previews when Plasma has an explicit per-source opt-out."""
+    desktop = hints.get('desktop-entry', '')
+    service = hints.get('x-kde-appname', '')
+    if not isinstance(desktop, str) or not isinstance(service, str):
+        return False
+    if desktop:
+        group = 'Applications][' + desktop.removesuffix('.desktop')
+    elif service:
+        group = 'Services][' + service
+    else:
+        group = 'Applications][@other'
+    if config is None:
+        config = Path(os.getenv('XDG_CONFIG_HOME') or Path.home() / '.config') / 'plasmanotifyrc'
+    settings = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        settings.read(config, encoding='utf-8')
+        return not settings.getboolean(group, 'ShowPopups', fallback=True)
+    except (configparser.Error, ValueError, OSError):
+        return False
 
 
 class Bridge:
@@ -79,9 +103,10 @@ class Bridge:
             return
         invocation.return_value(None)
         if method == 'Notify':
-            item = notification(args.unpack())
+            values = args.unpack()
+            item = notification(values)
             if item:
-                emit(**item, preview=self.can_preview())
+                emit(**item, preview=native_popups_disabled(values[7]) and self.can_preview())
 
     def changed(self, bus, sender, path, interface, name, args):
         if name in ('currentChanged', 'countChanged', 'desktopsChanged'):

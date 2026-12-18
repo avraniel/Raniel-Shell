@@ -40,4 +40,18 @@ bridge.bus = NotificationBus(False)
 assert bridge.can_preview()
 events.os.environ['RANIEL_AUTO_PREVIEW'] = '0'
 assert not bridge.can_preview()
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as tmp:
+    config = Path(tmp) / 'plasmanotifyrc'
+    assert not events.native_popups_disabled({}, config)
+    config.write_text('[Notifications]\nPopupsEnabled=false\n[Applications][org.test]\nShowPopups=false\n'
+                      '[Applications][@other]\nShowPopups=true\n[Services][sample]\nShowPopups=false\n')
+    assert events.native_popups_disabled({'desktop-entry': 'org.test.desktop'}, config)
+    assert events.native_popups_disabled({'x-kde-appname': 'sample'}, config)
+    assert not events.native_popups_disabled({'desktop-entry': 'other'}, config)
+    assert not events.native_popups_disabled({}, config)
+    config.write_text('[Applications][@other]\nShowPopups=false\n')
+    assert events.native_popups_disabled({}, config)
+    config.write_text('broken config')
+    assert not events.native_popups_disabled({}, config)
 print('Plasma event fixtures passed')
