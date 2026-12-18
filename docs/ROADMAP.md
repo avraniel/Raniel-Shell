@@ -27,10 +27,11 @@
 - [x] KDE application search, launcher, favorites and recent app IDs
 - [ ] Clipboard with consent
 - [x] Local wallpaper browsing and explicit Plasma apply action
-- [ ] Palette transitions
+- [x] Optional shared accent sampled locally on startup and launcher wallpaper changes
+- [ ] Track wallpaper changes from external providers
 
 ## Phase 4 — packaging and release
-- [x] Shared QML configuration and theme presets
+- [x] Shared QML configuration, persistent Settings tab and theme presets
 - [ ] Single-instance protection and safe KDE autostart opt-in
 - [x] Manual uninstall instructions and smoke tests
 

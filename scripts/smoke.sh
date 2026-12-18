@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 runtime=$(mktemp -d)
 trap 'rm -rf "$runtime"' EXIT
-export XDG_RUNTIME_DIR="$runtime" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+export XDG_RUNTIME_DIR="$runtime" XDG_CONFIG_HOME="$runtime/config" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
 unset WAYLAND_DISPLAY
 # Exercise workspace delegates without touching a real Plasma session.
 cat > "$runtime/qdbus6" <<'STUB'

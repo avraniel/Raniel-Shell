@@ -8,6 +8,7 @@ Item {
     id: root
     property bool expanded: false
     property int tab: 3
+    readonly property int pageIndex: tab === 4 ? 4 : (tab + 1) % 4
     
     property bool reducedMotion: Style.reduced
     Morph { id: morph; opened: root.expanded; revealMs: Style.expandMs; instant: root.reducedMotion }
@@ -21,7 +22,7 @@ Item {
     property bool weatherEnabled: true
     required property var workspaces
 
-    readonly property int pageHeight: [388, 332, 286, 472][tab]
+    readonly property int pageHeight: [388, 332, 286, 472, Math.min(548, parent.height - 16)][tab]
     property real bodyHeight: pageHeight
     Behavior on bodyHeight {
         enabled: !root.reducedMotion
@@ -55,8 +56,8 @@ Item {
             fillColor: Style.surface
             strokeWidth: -1
             startX: 0
-            startY: 22
-            PathQuad { controlX: 0; controlY: Style.border; x: 19; y: Style.border }
+            startY: Style.border + Style.corner
+            PathQuad { controlX: 0; controlY: Style.border; x: Style.corner; y: Style.border }
             PathLine { x: root.edge - 20 * root.t; y: Style.border }
             PathQuad { controlX: root.edge; controlY: Style.border; x: root.edge; y: Style.border + 13 * root.t }
             PathLine { x: root.edge; y: root.height - root.corner }
@@ -65,12 +66,12 @@ Item {
             PathArc { x: root.edge + root.width; y: root.height - root.corner; radiusX: root.corner; radiusY: root.corner; direction: PathArc.Counterclockwise }
             PathLine { x: root.edge + root.width; y: Style.border + 13 * root.t }
             PathQuad { controlX: root.edge + root.width; controlY: Style.border; x: root.edge + root.width + 20 * root.t; y: Style.border }
-            PathLine { x: root.parent.width - 19; y: Style.border }
-            PathQuad { controlX: root.parent.width - Style.border; controlY: Style.border; x: root.parent.width - Style.border; y: 22 }
-            PathLine { x: root.parent.width - Style.border; y: root.parent.height - 22 }
-            PathQuad { controlX: root.parent.width - Style.border; controlY: root.parent.height - Style.border; x: root.parent.width - 19; y: root.parent.height - Style.border }
-            PathLine { x: 19; y: root.parent.height - Style.border }
-            PathQuad { controlX: 0; controlY: root.parent.height - Style.border; x: 0; y: root.parent.height - 22 }
+            PathLine { x: root.parent.width - Style.border - Style.corner; y: Style.border }
+            PathQuad { controlX: root.parent.width - Style.border; controlY: Style.border; x: root.parent.width - Style.border; y: Style.border + Style.corner }
+            PathLine { x: root.parent.width - Style.border; y: root.parent.height - Style.border - Style.corner }
+            PathQuad { controlX: root.parent.width - Style.border; controlY: root.parent.height - Style.border; x: root.parent.width - Style.border - Style.corner; y: root.parent.height - Style.border }
+            PathLine { x: Style.corner; y: root.parent.height - Style.border }
+            PathQuad { controlX: 0; controlY: root.parent.height - Style.border; x: 0; y: root.parent.height - Style.border - Style.corner }
             // Open both outlines at the rail. Fill closes them without stroking the seam.
             PathMove { x: 0; y: root.parent.height + 2 }
             PathLine { x: root.parent.width + 1; y: root.parent.height + 2 }
@@ -113,13 +114,13 @@ Item {
                 width: parent.width
                 height: 74
                 Repeater {
-                    model: ["Dashboard", "Media", "Performance", "Workspaces"]
+                    model: ["Dashboard", "Media", "Performance", "Workspaces", "Settings"]
                     Rectangle {
                         id: button
                         required property int index
                         required property string modelData
-                        readonly property int page: (index + 3) % 4
-                        width: parent.width / 4
+                        readonly property int page: index === 4 ? 4 : (index + 3) % 4
+                        width: parent.width / 5
                         height: 68
                         radius: 14
                         color: hit.containsMouse ? Style.card : "transparent"
@@ -127,7 +128,9 @@ Item {
                             font.family: Style.fontFamily
                             anchors.centerIn: parent
                             horizontalAlignment: Text.AlignHCenter
-                            text: ["◫", "♫", "◴", "▦"][button.index] + "\n" + button.modelData
+                            width: parent.width - 4
+                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
+                            text: ["◫", "♫", "◴", "▦", "⚙"][button.index] + "\n" + button.modelData
                             color: root.tab === button.page ? Style.accent : Style.muted
                             font.pixelSize: Style.body
                         }
@@ -142,8 +145,8 @@ Item {
             }
             Rectangle {
                 y: 66
-                width: parent.width / 4
-                x: ((root.tab + 1) % 4) * width
+                width: parent.width / 5
+                x: root.pageIndex * width
                 height: 3
                 radius: 2
                 color: Style.accent
@@ -165,9 +168,9 @@ Item {
                     function fade(index: int): real {
                         return Style.classic ? 1 : Math.max(0, 1 - Math.abs(pageOffset - index) * 0.8)
                     }
-                    width: page.width * 4
+                    width: page.width * 5
                     height: page.height
-                    x: -((root.tab + 1) % 4) * page.width
+                    x: -root.pageIndex * page.width
                     Behavior on x {
                         enabled: !root.reducedMotion && root.expanded
                         NumberAnimation { duration: Style.duration(300); easing.type: Style.switchCurve }
@@ -335,6 +338,14 @@ Item {
                             color: Style.muted; font.pixelSize: Style.body
                             text: root.workspaces.label
                         }
+                    }
+                    Preferences {
+                        x: page.width * 4
+                        width: page.width
+                        height: page.height
+                        opacity: strip.fade(4)
+                        visible: strip.x < -page.width * 3
+                        enabled: root.tab === 4
                     }
                 }
             }

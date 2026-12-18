@@ -7,4 +7,4 @@ done
 echo 'Project structure OK. Running qmllint.'
 lint=/usr/lib/qt6/bin/qmllint
 [[ -x "$lint" ]] || lint=qmllint
-"$lint" fusion-test.qml launcher-test.qml controls.qml modules/core/*.qml modules/dashboard/Services.qml modules/launcher/*.qml dashboard.qml classic.qml modules/classic/Dashboard.qml modules/dashboard/{Player,Gauge,Weather}.qml hover.qml modules/hover/Dashboard.qml modules/frame/*.qml smoke.qml preview.qml modules/preview/Dashboard.qml shell.qml phase0.qml modules/{island/Island,dashboard/Dashboard}.qml
+"$lint" settings-test.qml fusion-test.qml launcher-test.qml controls.qml modules/core/*.qml modules/dashboard/Services.qml modules/launcher/*.qml dashboard.qml classic.qml modules/classic/Dashboard.qml modules/dashboard/{Player,Gauge,Weather,Preferences}.qml hover.qml modules/hover/Dashboard.qml modules/frame/*.qml smoke.qml preview.qml modules/preview/Dashboard.qml shell.qml phase0.qml modules/{island/Island,dashboard/Dashboard}.qml

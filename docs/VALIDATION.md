@@ -10,6 +10,7 @@ This is a manual-testing branch. The working pre-Fusion shell was demonstrated o
 | `scripts/smoke.sh` and `QT_SCALE_FACTOR=1.25 scripts/smoke.sh` | Passed under Qt software/offscreen. Covers two dashboard windows, reversals, closed sizes, actual Linux metrics, hover, radio and volume fixtures, mock weather and CAVA process counts, mock workspaces, search, pins, recent history, wheel, arrows, Escape and one simulated wallpaper apply. |
 | `scripts/fusion.sh` | Passed five profiles. Opens and reverses all four edges, checks mask dimensions each sampled frame, tests notification replacement, service loss and reduced motion. |
 | `python3 scripts/test-events.py` | Passed with PyGObject and synthetic D-Bus values. Checks notification arguments, transient exclusion and desktop mapping. |
+| `scripts/settings.sh` and `QT_SCALE_FACTOR=1.25 scripts/settings.sh` | Passed offscreen. Clicks all ten controls, reads a generated local wallpaper, restarts with a temporary config and resets defaults. |
 | `scripts/test-install.sh` | Passed in a temporary data root. Checks first-install rollback refusal, two installs, rollback, restored file, no video or autostart. |
 
 The tests use regular Qt windows. The runtime environment blocks access to the Wayland display, D-Bus, PipeWire and Quickshell IPC sockets. Missing service messages are expected. The installed Quickshell 0.3.2 was compiled with Qt 6.12.0 and ran against 6.12.1. Use a matching package before live testing. The sandbox exposes no GPU device.
@@ -47,4 +48,5 @@ Keep autostart disabled. Run only one shell. Stop with Ctrl+C between runs.
 - [ ] Launch a real app, relaunch after pinning, browse large local wallpapers and apply a disposable selection. Check the effect across displays and restore the old wallpaper using Plasma.
 - [ ] Verify artwork changes, next, previous, pause, CAVA start/stop, audio sink changes, volume and mute. Test radio toggles only when safe to disconnect. Check unavailable hardware, offline weather, CPU temperature fallback and delayed network recovery.
 - [ ] Switch KWin desktops externally and from the panel. Send a test notification, replace it, verify one native popup, open the right drawer, clear its local list and verify Plasma history is unchanged. Check DND and watcher recovery after Plasma restarts.
+- [ ] Change settings while two displays are connected. Verify sidebar reservation resizing, the hover regions, saved appearance after restart, and accent changes after applying a wallpaper in the launcher.
 - [ ] Measure frame pacing and CPU/GPU usage at idle and under GPU load on real hardware. Check that opening Media on two outputs uses a single CAVA child and closing both stops it. Test the installer and rollback as a normal user.

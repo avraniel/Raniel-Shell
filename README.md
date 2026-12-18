@@ -12,7 +12,15 @@ cd Raniel-Shell
 qs -p "$PWD/shell.qml"
 ```
 
-Stop with Ctrl+C. To try a different preset, restart with one of these commands.
+Stop with Ctrl+C.
+
+## Live settings
+
+Hover at the top center and open **Settings**. Theme, motion, speed, reduced motion, frame thickness, corner radius, sidebar width, desktop label and notification preview duration apply across all outputs. Changes save automatically to `$XDG_CONFIG_HOME/raniel-shell/appearance.ini` (normally `~/.config/raniel-shell/appearance.ini`). **Reset** restores appearance defaults without changing Plasma settings, wallpapers, favorites or launcher history.
+
+**Wallpaper accent** is optional and requires Python Pillow. When enabled it samples a small local copy of the first readable static Plasma wallpaper on startup and picks a new color after wallpaper changes made through Raniel. It never uploads the image. One accent is shared by all displays. Slideshows, third-party plugins and external wallpaper changes are not monitored. Use the launcher to select an image if detection fails. Clicking a thumbnail changes the desktop wallpaper, while enabling the accent alone does not.
+
+Environment variables override saved preferences at startup. Launch without them to use only your saved choices. For example:
 
 ```bash
 RANIEL_MOTION=Elastic RANIEL_THEME=Glass qs -p "$PWD/shell.qml"
@@ -27,11 +35,11 @@ RANIEL_REDUCED_MOTION=1 qs -p "$PWD/shell.qml"
 | `RANIEL_REDUCED_MOTION` | `1` skips transitions and the live spectrum independently of the preset |
 | `RANIEL_NOTIFICATIONS` | `0` disables the passive Plasma subscription |
 
-Edit [Style.qml](modules/core/Style.qml) for durations in milliseconds, Qt easing curves, overshoot, palette, font, radii, spacing and border thickness. Classic keeps the earlier fixed-width dashboard and easing. Fluid opens from a narrower trigger. Elastic adds a bounded overshoot on opening. Minimal caps transition times at 115 ms. Glass uses translucency without requesting compositor blur.
+Edit [Style.qml](modules/core/Style.qml) for durations in milliseconds, Qt easing curves, overshoot, palette, font, radii, spacing and border thickness. Classic keeps the earlier fixed-width dashboard and easing. Fluid opens from a narrower trigger. Elastic adds a bounded overshoot on opening. Minimal caps transition times at 115 ms before speed adjustment. Glass uses translucency without requesting compositor blur.
 
 ## Right notifications
 
-Plasma handles popups by default. When an application has an explicit `ShowPopups=false` in your user plasmanotifyrc, Raniel can reveal its latest summary on the first Quickshell output for 4.5 seconds. Hover to keep the panel open and see its history, or use the right edge starting 58 logical pixels below the top. Set `RANIEL_AUTO_PREVIEW=0` for hover only. Updates to existing entries and notifications received when Plasma reports inhibition or the inhibition state is unknown do not trigger a reveal. With Python GObject bindings and a compatible Plasma notification service the panel retains up to 20 recent app names and summaries in memory. It starts empty, skips transient notices, and never claims the notification service. The source is matched by desktop-entry, KDE service or the Other Applications category. Missing or unreadable preferences leave popups to Plasma. Source identification and system-wide overrides can differ across Plasma versions. To let Raniel show a specific app, disable Show popups for that app in Plasma notification settings while leaving notifications enabled. Keep the KDE Notifications widget active, for example in an auto-hidden panel. Clear removes only the local list. Disabling the watcher or losing the service leaves the drawer unavailable. This is separate from Plasma’s own history.
+Plasma handles popups by default. When an application has an explicit `ShowPopups=false` in your user plasmanotifyrc, Raniel can reveal its latest summary on the first Quickshell output for 4.5 seconds by default. Hover to keep the panel open and see its history, or use the right edge starting 58 logical pixels below the top. Set `RANIEL_AUTO_PREVIEW=0` for hover only. Updates to existing entries and notifications received when Plasma reports inhibition or the inhibition state is unknown do not trigger a reveal. With Python GObject bindings and a compatible Plasma notification service the panel retains up to 20 recent app names and summaries in memory. It starts empty, skips transient notices, and never claims the notification service. The source is matched by desktop-entry, KDE service or the Other Applications category. Missing or unreadable preferences leave popups to Plasma. Source identification and system-wide overrides can differ across Plasma versions. To let Raniel show a specific app, disable Show popups for that app in Plasma notification settings while leaving notifications enabled. Keep the KDE Notifications widget active, for example in an auto-hidden panel. Clear removes only the local list. Disabling the watcher or losing the service leaves the drawer unavailable. This is separate from Plasma’s own history.
 
 ## Bottom launcher
 
@@ -47,7 +55,7 @@ Hover over the clock or status icons near the bottom left to reveal Quick contro
 
 ## Dashboard
 
-Move the pointer to the top-center strip (8 logical pixels high) to reveal the dashboard. Move outside it for 220 ms to close. Click the media card to open Media. The border and shoulders are decorative. The decorative frame passes clicks through outside interactive areas. The left sidebar reserves 52 logical pixels per output while running. Only the expanded launcher enables on-demand keyboard focus. A Plasma panel at the top may overlap it.
+Move the pointer to the top-center strip (8 logical pixels high by default) to reveal the dashboard. Move outside it for 220 ms to close. Click the media card to open Media. The border and shoulders are decorative. The decorative frame passes clicks through outside interactive areas. The left sidebar reserves 52 logical pixels per output by default. Only the expanded launcher enables on-demand keyboard focus. A Plasma panel at the top may overlap it.
 
 - Click a numbered sidebar button to switch KWin desktops. The label updates every three seconds. The bottom shows local time, Wi-Fi radio state and power source. A dash means unavailable.
 - Media prefers a playing MPRIS player and shows album art, previous, play/pause and next controls. The 48-bar visualizer uses CAVA with the PulseAudio output monitor (including PipeWire-Pulse) while playing on the Media tab. Reduced motion disables the visualizer.

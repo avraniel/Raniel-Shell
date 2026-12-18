@@ -14,7 +14,7 @@ Item {
     Morph { id: morph; opened: root.expanded; instant: root.instant; revealMs: Style.sidebarMs; classicMs: 300 }
     property bool expanded: false
     readonly property int panelWidth: Math.min(322, parent.width - railWidth - 16)
-    readonly property int radius: Math.min(20, Math.floor(width / 2))
+    readonly property int radius: Math.min(Style.corner, Math.floor(width / 2))
     readonly property var sink: Pipewire.defaultAudioSink
     property var audio: sink?.audio ?? null
     property var adapter: Bluetooth.defaultAdapter

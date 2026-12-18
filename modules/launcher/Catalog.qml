@@ -1,4 +1,5 @@
 import QtQuick
+import "../core"
 import QtCore
 import Quickshell
 import Quickshell.Io
@@ -47,6 +48,10 @@ Item {
     Process {
         id: apply
         onExited: code => {
+            if (code === 0) {
+                Style.wallpaperPath = apply.command[1]
+                Style.refreshAccent()
+            }
             catalog.message = code === 0 ? "Applied" : "Could not apply wallpaper"
             clearMessage.restart()
         }

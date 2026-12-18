@@ -10,7 +10,7 @@ import "modules/launcher"
 
 ShellRoot {
     id: shell
-    readonly property int railWidth: 52
+    readonly property int railWidth: Style.railWidth
     Workspaces { id: desktops }
     Events { id: feed; spaces: desktops }
     Catalog { id: catalogModel }

@@ -7,7 +7,7 @@ Item {
     required property Events events
     property bool expanded: false
     property bool previewEnabled: true
-    property int previewMs: 4500
+    property int previewMs: Style.previewMs
     property var previewItem: null
     readonly property var displayed: previewItem ? [previewItem] : events.notices
     onWidthChanged: if (!expanded && width === trigger) previewItem = null

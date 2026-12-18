@@ -72,6 +72,7 @@ Item {
         font.family: Style.fontFamily
         anchors.centerIn: parent
         rotation: 90
+        visible: Style.showLabel
         text: rail.workspaces.current ? "Desktop " + rail.workspaces.current : "KWin unavailable"
         color: Style.muted
         font { pixelSize: 13; letterSpacing: 1.4 }
