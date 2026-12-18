@@ -9,12 +9,11 @@ Item {
     property bool expanded: false
     property int tab: 3
     
-    property bool reducedMotion: false
-    property int durationMs: 380
-    property int curve: Easing.OutQuart
-    property real progress: expanded ? 1 : 0
-    readonly property real t: Math.max(0, Math.min(1.05, progress))
-    readonly property int corner: Math.min(22, Math.floor((height - 8) / 2))
+    property bool reducedMotion: Style.reduced
+    Morph { id: morph; opened: root.expanded; revealMs: Style.expandMs; instant: root.reducedMotion }
+    readonly property real progress: morph.progress
+    readonly property real t: morph.progress
+    readonly property int corner: Math.min(Style.corner, Math.floor((height - Style.border) / 2))
     readonly property real edge: (parent.width - width) / 2
     property date now: new Date()
     readonly property var player: Services.player
@@ -26,10 +25,12 @@ Item {
     property real bodyHeight: pageHeight
     Behavior on bodyHeight {
         enabled: !root.reducedMotion
-        NumberAnimation { duration: 280; easing.type: Easing.InOutCubic }
+        NumberAnimation { duration: Style.duration(280); easing.type: Style.switchCurve }
     }
-    width: Math.round(Math.min(parent.width - 80, Math.max(640, Math.min(900, parent.width * 0.46))))
-    height: 8 + Math.round((bodyHeight - 8) * t)
+    readonly property int openWidth: Math.round(Math.min(parent.width - 80, Math.max(640, Math.min(900, parent.width * 0.46))))
+    readonly property int triggerWidth: Style.classic ? openWidth : Math.min(openWidth, 288)
+    width: Math.round(triggerWidth + (openWidth - triggerWidth) * t)
+    height: Style.border + Math.round((bodyHeight - Style.border) * t)
 
     HoverHandler {
         onHoveredChanged: {
@@ -45,40 +46,31 @@ Item {
         onTriggered: root.expanded = false
     }
 
-    Behavior on progress {
-        enabled: !root.reducedMotion
-        NumberAnimation {
-            duration: root.durationMs
-            easing.type: root.curve
-            easing.overshoot: 0.85
-        }
-    }
-
     // One contour spans the output. The top closure sits outside the surface.
     Shape {
         x: -root.edge
         width: root.parent.width
         height: root.parent.height
         ShapePath {
-            fillColor: "#111116"
+            fillColor: Style.surface
             strokeWidth: -1
             startX: 0
             startY: 22
-            PathQuad { controlX: 0; controlY: 8; x: 19; y: 8 }
-            PathLine { x: root.edge - 20 * root.t; y: 8 }
-            PathQuad { controlX: root.edge; controlY: 8; x: root.edge; y: 8 + 13 * root.t }
+            PathQuad { controlX: 0; controlY: Style.border; x: 19; y: Style.border }
+            PathLine { x: root.edge - 20 * root.t; y: Style.border }
+            PathQuad { controlX: root.edge; controlY: Style.border; x: root.edge; y: Style.border + 13 * root.t }
             PathLine { x: root.edge; y: root.height - root.corner }
             PathArc { x: root.edge + root.corner; y: root.height; radiusX: root.corner; radiusY: root.corner; direction: PathArc.Counterclockwise }
             PathLine { x: root.edge + root.width - root.corner; y: root.height }
             PathArc { x: root.edge + root.width; y: root.height - root.corner; radiusX: root.corner; radiusY: root.corner; direction: PathArc.Counterclockwise }
-            PathLine { x: root.edge + root.width; y: 8 + 13 * root.t }
-            PathQuad { controlX: root.edge + root.width; controlY: 8; x: root.edge + root.width + 20 * root.t; y: 8 }
-            PathLine { x: root.parent.width - 19; y: 8 }
-            PathQuad { controlX: root.parent.width - 8; controlY: 8; x: root.parent.width - 8; y: 22 }
-            PathLine { x: root.parent.width - 8; y: root.parent.height - 22 }
-            PathQuad { controlX: root.parent.width - 8; controlY: root.parent.height - 8; x: root.parent.width - 19; y: root.parent.height - 8 }
-            PathLine { x: 19; y: root.parent.height - 8 }
-            PathQuad { controlX: 0; controlY: root.parent.height - 8; x: 0; y: root.parent.height - 22 }
+            PathLine { x: root.edge + root.width; y: Style.border + 13 * root.t }
+            PathQuad { controlX: root.edge + root.width; controlY: Style.border; x: root.edge + root.width + 20 * root.t; y: Style.border }
+            PathLine { x: root.parent.width - 19; y: Style.border }
+            PathQuad { controlX: root.parent.width - Style.border; controlY: Style.border; x: root.parent.width - Style.border; y: 22 }
+            PathLine { x: root.parent.width - Style.border; y: root.parent.height - 22 }
+            PathQuad { controlX: root.parent.width - Style.border; controlY: root.parent.height - Style.border; x: root.parent.width - 19; y: root.parent.height - Style.border }
+            PathLine { x: 19; y: root.parent.height - Style.border }
+            PathQuad { controlX: 0; controlY: root.parent.height - Style.border; x: 0; y: root.parent.height - 22 }
             // Open both outlines at the rail. Fill closes them without stroking the seam.
             PathMove { x: 0; y: root.parent.height + 2 }
             PathLine { x: root.parent.width + 1; y: root.parent.height + 2 }
@@ -110,8 +102,11 @@ Item {
         anchors.bottomMargin: 14
         clip: true
         visible: root.height > 24
+        enabled: root.expanded
+        opacity: morph.opacity
         Item {
-            width: parent.width
+            width: root.openWidth - 32
+            anchors.horizontalCenter: parent.horizontalCenter
             height: root.bodyHeight - 14
             anchors.bottom: parent.bottom
             Row {
@@ -127,13 +122,14 @@ Item {
                         width: parent.width / 4
                         height: 68
                         radius: 14
-                        color: hit.containsMouse ? "#29232b" : "transparent"
+                        color: hit.containsMouse ? Style.card : "transparent"
                         Text {
+                            font.family: Style.fontFamily
                             anchors.centerIn: parent
                             horizontalAlignment: Text.AlignHCenter
                             text: ["◫", "♫", "◴", "▦"][button.index] + "\n" + button.modelData
-                            color: root.tab === button.page ? "#ff969e" : "#dfd9dd"
-                            font.pixelSize: 14
+                            color: root.tab === button.page ? Style.accent : Style.muted
+                            font.pixelSize: Style.body
                         }
                         MouseArea {
                             id: hit
@@ -150,10 +146,10 @@ Item {
                 x: ((root.tab + 1) % 4) * width
                 height: 3
                 radius: 2
-                color: "#ff8992"
+                color: Style.accent
                 Behavior on x {
                     enabled: !root.reducedMotion
-                    NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Style.duration(240); easing.type: Easing.OutCubic }
                 }
             }
             Item {
@@ -165,14 +161,19 @@ Item {
                 // Keep all pages mounted so rapid reversals start at the current position.
                 Item {
                     id: strip
+                    readonly property real pageOffset: -x / Math.max(1, page.width)
+                    function fade(index: int): real {
+                        return Style.classic ? 1 : Math.max(0, 1 - Math.abs(pageOffset - index) * 0.8)
+                    }
                     width: page.width * 4
                     height: page.height
                     x: -((root.tab + 1) % 4) * page.width
                     Behavior on x {
                         enabled: !root.reducedMotion && root.expanded
-                        NumberAnimation { duration: 300; easing.type: Easing.InOutCubic }
+                        NumberAnimation { duration: Style.duration(300); easing.type: Style.switchCurve }
                     }
                     Item {
+                        opacity: strip.fade(0)
                         width: page.width
                         height: page.height
                         Weather {
@@ -185,20 +186,22 @@ Item {
                             x: weather.width + 10
                             width: calendar.width - x
                             height: weather.height
-                            radius: 18; color: "#241f28"
+                            radius: Style.radius; color: Style.card
                             Column {
                                 anchors.centerIn: parent
                                 spacing: 5
                                 Text {
+                                    font.family: Style.fontFamily
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: Qt.formatTime(root.now, "hh:mm")
                                     font { pixelSize: 28; bold: true }
-                                    color: "#fff2f5"
+                                    color: Style.text
                                 }
                                 Text {
+                                    font.family: Style.fontFamily
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: Qt.formatDate(root.now, "ddd, d MMM")
-                                    color: "#ff8992"
+                                    color: Style.accent
                                 }
                             }
                         }
@@ -207,16 +210,17 @@ Item {
                             width: Math.floor(parent.width * 0.68) - 6
                             y: 102
                             height: Math.max(0, parent.height - y)
-                            color: "#221e27"; radius: 18
+                            color: Style.card; radius: Style.radius
                             Column {
                                 anchors.centerIn: parent
                                 width: parent.width - 18
                                 spacing: 12
                                 Text {
+                                    font.family: Style.fontFamily
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: Qt.formatDate(root.now, "MMMM yyyy")
                                     font.bold: true
-                                    color: "#f7e6ea"
+                                    color: Style.text
                                 }
                                 Grid {
                                     visible: root.tab === 3
@@ -225,13 +229,14 @@ Item {
                                     Repeater {
                                         model: 49
                                         Text {
+                                            font.family: Style.fontFamily
                                             required property int index
                                             readonly property int day: index - 6 - new Date(root.now.getFullYear(), root.now.getMonth(), 1).getDay()
                                             width: parent.width / 7
                                             height: 30
                                             horizontalAlignment: Text.AlignHCenter
                                             text: index < 7 ? "SMTWTFS"[index] : day > 0 && day <= new Date(root.now.getFullYear(), root.now.getMonth() + 1, 0).getDate() ? day : ""
-                                            color: day === root.now.getDate() || index < 7 ? "#ff8992" : "#f2edf1"
+                                            color: day === root.now.getDate() || index < 7 ? Style.accent : Style.text
                                             font.bold: day === root.now.getDate()
                                         }
                                     }
@@ -250,6 +255,7 @@ Item {
                         }
                     }
                     Player {
+                        opacity: strip.fade(1)
                         x: page.width
                         width: page.width
                         height: page.height
@@ -260,27 +266,29 @@ Item {
                     Row {
                         clip: true
                         visible: strip.x < -page.width && strip.x > -3 * page.width
+                        opacity: strip.fade(2)
                         x: page.width * 2
                         width: page.width
                         height: page.height
                         Gauge {
                             width: page.width / 3; height: page.height
                             title: "CPU"; value: root.metrics.cpu
-                            accent: "#fc657e"; instant: root.reducedMotion
+                            accent: Style.accent; instant: root.reducedMotion
                         }
                         Gauge {
                             width: page.width / 3; height: page.height
                             title: "CPU temp"; value: root.metrics.temp
-                            unit: "°C"; accent: "#ffba92"; instant: root.reducedMotion
+                            unit: "°C"; accent: Style.warm; instant: root.reducedMotion
                         }
                         Gauge {
                             width: page.width / 3; height: page.height
                             title: "RAM"; value: root.metrics.ram
                             detail: root.metrics.gib != null ? root.metrics.gib + " GiB" : ""
-                            accent: "#ec9abc"; instant: root.reducedMotion
+                            accent: Style.cool; instant: root.reducedMotion
                         }
                     }
                     Item {
+                        opacity: strip.fade(3)
                         x: page.width * 3
                         width: page.width; height: page.height
                         ListView {
@@ -291,7 +299,7 @@ Item {
                             height: 108
                             clip: true
                             orientation: ListView.Horizontal
-                            spacing: 10
+                            spacing: Style.gap
                             model: root.workspaces.count
                             currentIndex: root.workspaces.current - 1
                             delegate: Rectangle {
@@ -301,13 +309,15 @@ Item {
                                 width: desktops.tileWidth
                                 height: 108
                                 radius: 16
-                                color: selected ? "#4b2734" : switcher.containsMouse ? "#392b36" : "#241f28"
-                                border.color: selected ? "#ff8992" : "#3e323d"
+                                color: selected ? Style.selected : switcher.containsMouse ? Style.raised : Style.card
+                                Behavior on color { ColorAnimation { duration: Style.duration(Style.microMs) } }
+                                border.color: selected ? Style.accent : "#3e323d"
                                 Text {
+                                    font.family: Style.fontFamily
                                     anchors.centerIn: parent
                                     text: tile.index + 1
                                     font { pixelSize: 28; bold: true }
-                                    color: tile.selected ? "#ffadb6" : "#f4e3e7"
+                                    color: tile.selected ? Style.accent : Style.text
                                 }
                                 MouseArea {
                                     id: switcher
@@ -319,9 +329,10 @@ Item {
                             }
                         }
                         Text {
+                            font.family: Style.fontFamily
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: root.workspaces.count ? desktops.y + desktops.height + 12 : parent.height / 2 - height / 2
-                            color: "#eac1ca"; font.pixelSize: 14
+                            color: Style.muted; font.pixelSize: Style.body
                             text: root.workspaces.label
                         }
                     }

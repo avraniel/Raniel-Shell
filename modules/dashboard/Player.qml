@@ -11,8 +11,8 @@ Rectangle {
     property bool compact: false
     readonly property var levels: visualizing ? Services.levels : []
     property bool visualizing: active && !compact && !instant && !!player?.isPlaying
-    color: compact ? "#2e222b" : "transparent"
-    radius: 18
+    color: compact ? Style.card : "transparent"
+    radius: Style.radius
 
     Demand { owner: Services; service: "audioUsers"; active: card.visualizing }
     Item {
@@ -32,14 +32,15 @@ Rectangle {
                     anchors.bottom: parent.top
                     anchors.bottomMargin: 5
                     width: 3; radius: 2
+                    Behavior on height { enabled: card.visualizing; NumberAnimation { duration: 45 } }
                     height: 5 + disc.width * 0.26 * (card.levels[parent.index] || 0) / 100
-                    color: parent.index % 4 === 0 ? "#ffc2ab" : "#fc667b"
+                    color: parent.index % 4 === 0 ? Style.warm : Style.accent
                 }
             }
         }
         Rectangle {
-            anchors.fill: parent; radius: width / 2; color: "#622d3d"
-            Text { anchors.centerIn: parent; text: "♫"; color: "#ffc4c9"; font.pixelSize: disc.width * 0.42 }
+            anchors.fill: parent; radius: width / 2; color: Style.selected
+            Text { anchors.centerIn: parent; text: "♫"; color: Style.muted; font.pixelSize: disc.width * 0.42 }
         }
         Canvas {
             id: cover
@@ -52,7 +53,15 @@ Rectangle {
                 if (url) loadImage(url)
                 requestPaint()
             }
-            onImageLoaded: requestPaint()
+            onImageLoaded: {
+                requestPaint()
+                if (!card.instant) artReveal.restart()
+            }
+            NumberAnimation {
+                id: artReveal
+                target: cover; property: "opacity"; from: 0; to: 1
+                duration: Style.duration(Style.fadeMs)
+            }
             onPaint: {
                 const ctx = getContext("2d")
                 ctx.reset()
@@ -68,19 +77,21 @@ Rectangle {
         width: card.compact ? card.width - 20 : card.width * 0.49
         x: card.compact ? 10 : card.width * 0.49
         y: card.compact ? disc.y + disc.height + 16 : (card.height - height) / 2
-        spacing: 10
+        spacing: Style.gap
         Text {
+            font.family: Style.fontFamily
             width: parent.width; horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight; textFormat: Text.PlainText
             text: card.player?.trackTitle || (card.player?.isPlaying ? "Now playing" : "No track selected")
             font { bold: true; pixelSize: card.compact ? 16 : 22 }
-            color: "#fff1f4"
+            color: Style.text
         }
         Text {
+            font.family: Style.fontFamily
             width: parent.width; horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight; textFormat: Text.PlainText
             text: card.player?.trackArtist || (card.player?.identity && !card.player?.trackTitle && !card.player?.isPlaying ? "Play media in " + card.player.identity : card.player?.identity || "Open a music player")
-            color: "#d8adb7"; font.pixelSize: 13
+            color: Style.muted; font.pixelSize: 13
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -93,12 +104,15 @@ Rectangle {
                     width: Math.min(42, (parent.parent.width - 12) / 3)
                     height: width; radius: width / 2
                     enabled: !![card.player?.canGoPrevious, card.player?.canTogglePlaying, card.player?.canGoNext][index]
+                    scale: hit.pressed ? 0.9 : hit.containsMouse ? 1.06 : 1
+                    Behavior on scale { NumberAnimation { duration: Style.duration(Style.microMs) } }
                     opacity: enabled ? 1 : 0.38
-                    color: index === 1 ? "#ff8992" : hit.containsMouse ? "#52323e" : "#3e2d38"
+                    color: index === 1 ? Style.accent : hit.containsMouse ? Style.raised : Style.card
                     Text {
+                        font.family: Style.fontFamily
                         anchors.centerIn: parent
                         text: ["|◀", card.player?.isPlaying ? "Ⅱ" : "▶", "▶|"][control.index]
-                        color: control.index === 1 ? "#281820" : "#ffe1e5"
+                        color: control.index === 1 ? Style.ink : Style.text
                     }
                     MouseArea {
                         id: hit
@@ -113,9 +127,10 @@ Rectangle {
             }
         }
         Text {
+            font.family: Style.fontFamily
             anchors.horizontalCenter: parent.horizontalCenter
             visible: card.visualizing && !card.levels.length
-            color: "#bfa2ae"; font.pixelSize: 11; text: "Waiting for audio"
+            color: Style.muted; font.pixelSize: 11; text: "Waiting for audio"
         }
     }
 }

@@ -1,4 +1,5 @@
 import QtQuick
+import "../core"
 import QtQuick.Shapes
 
 Item {
@@ -12,7 +13,7 @@ Item {
     property real fraction: Math.min(1, Math.max(0, (value ?? 0) / 100))
     Behavior on fraction {
         enabled: !gauge.instant
-        NumberAnimation { duration: 520; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Style.duration(420); easing.type: Easing.OutCubic }
     }
     Shape {
         id: ring
@@ -20,7 +21,7 @@ Item {
         width: Math.min(parent.width - 10, parent.height - 10)
         height: width
         ShapePath {
-            fillColor: "transparent"; strokeColor: "#3d323b"; strokeWidth: 9
+            fillColor: "transparent"; strokeColor: Style.raised; strokeWidth: 9
             capStyle: ShapePath.RoundCap
             PathAngleArc {
                 centerX: ring.width / 2; centerY: centerX
@@ -41,18 +42,21 @@ Item {
             anchors.centerIn: parent
             spacing: 5
             Text {
+                font.family: Style.fontFamily
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: gauge.value == null ? "—" : gauge.value + gauge.unit
-                color: "#fff4f5"; font.pixelSize: Math.round(ring.width * 0.18)
+                color: Style.text; font.pixelSize: Math.round(ring.width * 0.18)
             }
             Text {
+                font.family: Style.fontFamily
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: gauge.title; color: "#dfbdc5"; font.pixelSize: 12
+                text: gauge.title; color: Style.muted; font.pixelSize: Style.small
             }
         }
         Text {
+            font.family: Style.fontFamily
             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom
-            color: gauge.accent; text: gauge.detail; font.pixelSize: 12
+            color: gauge.accent; text: gauge.detail; font.pixelSize: Style.small
         }
     }
 }

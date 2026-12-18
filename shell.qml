@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "modules/core"
 import Quickshell
 import Quickshell.Wayland
 import "modules/dashboard"
@@ -46,7 +47,7 @@ ShellRoot {
                 id: rail
                 width: shell.railWidth
                 height: parent.height
-                color: "#111116"
+                color: Style.surface
                 Sidebar { anchors.fill: parent; workspaces: spaces }
             }
 

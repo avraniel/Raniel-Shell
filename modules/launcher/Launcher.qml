@@ -1,18 +1,19 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../core"
 import QtQuick.Shapes
 import Quickshell
 
 Item {
     id: root
     required property Catalog catalog
-    property bool instant: false
+    property bool instant: Style.reduced
     property bool expanded: false
     property int mode: 0
     property alias query: search.text
     property int selection: 0
     readonly property bool wallpaper: mode === 3
-    readonly property int corner: Math.min(22, Math.floor((height - 8) / 2))
+    readonly property int corner: Math.min(Style.corner, Math.floor((height - Style.border) / 2))
     readonly property var matches: {
         const words = query.toLowerCase().trim().split(/\s+/)
         if (wallpaper) return catalog.wallpapers.filter(w => words.every(s => w.name.toLowerCase().includes(s)))
@@ -29,18 +30,23 @@ Item {
     readonly property int fullWidth: Math.min(parent.width - 64, wallpaper ? 1040 : 588)
     // Keep the tab bar under a stationary pointer when the gallery widens.
     readonly property int fullHeight: Math.min(parent.height - 44, 484)
-    width: expanded ? fullWidth : Math.min(244, parent.width - 64)
-    height: expanded ? fullHeight : 8
+    Morph {
+        id: morph
+        opened: root.expanded
+        instant: root.instant
+        revealMs: Style.launcherMs
+        classicMs: 330
+    }
+    readonly property int triggerWidth: Math.min(244, parent.width - 64)
+    property real categoryWidth: fullWidth
+    Behavior on categoryWidth {
+        enabled: !root.instant && root.expanded
+        NumberAnimation { duration: Style.duration(320); easing.type: Style.switchCurve }
+    }
+    width: Math.round(triggerWidth + (categoryWidth - triggerWidth) * morph.progress)
+    height: Style.border + Math.round((fullHeight - Style.border) * morph.progress)
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
-    Behavior on height {
-        enabled: !root.instant
-        NumberAnimation { duration: 330; easing.type: Easing.OutQuart }
-    }
-    Behavior on width {
-        enabled: !root.instant
-        NumberAnimation { duration: 320; easing.type: Easing.InOutCubic }
-    }
 
     function close() {
         expanded = false
@@ -64,6 +70,7 @@ Item {
     onModeChanged: {
         query = ""
         if (mode === 3) catalog.scan()
+        if (expanded && !instant) categoryFade.restart()
         search.forceActiveFocus()
     }
     onExpandedChanged: if (expanded) {
@@ -78,7 +85,7 @@ Item {
             if (hovered) {
                 dismiss.stop()
                 root.expanded = true
-            } else dismiss.restart()
+            } else if (root.expanded) dismiss.restart()
         }
     }
     Timer { id: dismiss; interval: 380; onTriggered: if (!hover.hovered) root.close() }
@@ -88,28 +95,28 @@ Item {
     }
 
     Shape {
-        visible: root.height > 8
+        visible: root.height > Style.border
         anchors.fill: parent
         ShapePath {
-            fillColor: "#111116"; strokeWidth: -1
-            startX: -root.corner; startY: root.height - 8
-            PathQuad { controlX: 0; controlY: root.height - 8; x: 0; y: root.height - 8 - root.corner }
+            fillColor: Style.surface; strokeWidth: -1
+            startX: -root.corner; startY: root.height - Style.border
+            PathQuad { controlX: 0; controlY: root.height - Style.border; x: 0; y: root.height - Style.border - root.corner }
             PathLine { x: 0; y: root.corner }
             PathQuad { controlX: 0; controlY: 0; x: root.corner; y: 0 }
             PathLine { x: root.width - root.corner; y: 0 }
             PathQuad { controlX: root.width; controlY: 0; x: root.width; y: root.corner }
-            PathLine { x: root.width; y: root.height - 8 - root.corner }
-            PathQuad { controlX: root.width; controlY: root.height - 8; x: root.width + root.corner; y: root.height - 8 }
+            PathLine { x: root.width; y: root.height - Style.border - root.corner }
+            PathQuad { controlX: root.width; controlY: root.height - Style.border; x: root.width + root.corner; y: root.height - Style.border }
         }
-        Rectangle { y: root.height - 9; width: root.width; height: 9; color: "#111116" }
+        Rectangle { y: root.height - Style.border; width: root.width; height: Style.border; color: Style.surface }
     }
     Item {
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: Style.padding
         clip: true
         visible: root.height > 52
         enabled: root.expanded
-        opacity: Math.min(1, Math.max(0, (root.height - 60) / 160))
+        opacity: morph.opacity
         Row {
             width: parent.width
             Repeater {
@@ -120,27 +127,36 @@ Item {
                     required property string modelData
                     width: parent.width / 4
                     height: 36; radius: 12
-                    color: root.mode === index ? "#652b3a" : tabHit.containsMouse ? "#332832" : "transparent"
+                    Behavior on color { ColorAnimation { duration: Style.duration(Style.microMs) } }
+                    color: root.mode === index ? Style.selected : tabHit.containsMouse ? Style.raised : "transparent"
                     Text {
+                        font.family: Style.fontFamily
                         anchors.centerIn: parent
-                        text: tab.modelData; color: "#ffe6eb"; font.pixelSize: 13
+                        text: tab.modelData; color: Style.text; font.pixelSize: 13
                     }
                     MouseArea {
                         id: tabHit
                         anchors.fill: parent; hoverEnabled: true
-                        onClicked: root.mode = tab.index
+                        onClicked: { root.mode = tab.index; search.forceActiveFocus() }
                     }
                 }
             }
         }
         Text {
+            font.family: Style.fontFamily
             anchors.centerIn: parent
             visible: !root.matches.length
-            color: "#d9adb8"
+            color: Style.muted
             text: root.query ? "No matches" : ["No applications", "Star an app to pin it here", "No recent launches", "No wallpapers found"][root.mode]
         }
         ListView {
             id: apps
+            NumberAnimation {
+                id: categoryFade
+                targets: [apps, gallery]
+                property: "opacity"; from: 0.18; to: 1
+                duration: Style.duration(Style.fadeMs)
+            }
             y: 45; width: parent.width; height: Math.max(0, parent.height - 104)
             clip: true; visible: !root.wallpaper
             model: visible ? root.matches : []
@@ -150,7 +166,7 @@ Item {
                 required property int index
                 required property var modelData
                 width: apps.width; height: 56; radius: 13
-                color: root.selection === index ? "#39232f" : appHit.containsMouse ? "#26212b" : "transparent"
+                color: root.selection === index ? Style.raised : appHit.containsMouse ? Style.card : "transparent"
                 Image {
                     id: icon
                     visible: status === Image.Ready
@@ -159,21 +175,24 @@ Item {
                     source: row.modelData.icon ? Quickshell.iconPath(row.modelData.icon, "application-x-executable") : ""
                 }
                 Text {
+                    font.family: Style.fontFamily
                     visible: !icon.visible
                     x: 20; anchors.verticalCenter: parent.verticalCenter
-                    text: row.modelData.name.charAt(0); color: "#ff8992"; font.pixelSize: 19
+                    text: row.modelData.name.charAt(0); color: Style.accent; font.pixelSize: 19
                 }
                 Column {
                     x: 58; width: parent.width - 116; spacing: 3
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
+                        font.family: Style.fontFamily
                         width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText
-                        text: row.modelData.name; color: "#fff3f6"; font { pixelSize: 15; bold: true }
+                        text: row.modelData.name; color: Style.text; font { pixelSize: 15; bold: true }
                     }
                     Text {
+                        font.family: Style.fontFamily
                         width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText
                         text: row.modelData.genericName || row.modelData.comment || row.modelData.id
-                        color: "#c5aeb9"; font.pixelSize: 12
+                        color: Style.muted; font.pixelSize: Style.small
                     }
                 }
                 MouseArea {
@@ -182,10 +201,11 @@ Item {
                     onClicked: { root.selection = row.index; root.activate() }
                 }
                 Text {
+                    font.family: Style.fontFamily
                     anchors.right: parent.right; width: 48; height: parent.height
                     horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     text: root.catalog.favorites.includes(row.modelData.id) ? "★" : "☆"
-                    font.pixelSize: 22; color: "#ff8992"
+                    font.pixelSize: 22; color: Style.accent
                     MouseArea { anchors.fill: parent; onClicked: root.catalog.favorite(row.modelData.id) }
                 }
             }
@@ -222,7 +242,7 @@ Item {
             visible: root.wallpaper
             orientation: ListView.Horizontal
             y: 46; width: parent.width; height: Math.max(0, parent.height - 110)
-            clip: true; spacing: 10
+            clip: true; spacing: Style.gap
             model: visible ? root.matches : []
             WheelHandler {
                 target: null
@@ -264,9 +284,10 @@ Item {
                     source: tile.modelData.preview || ""
                 }
                 Text {
+                    font.family: Style.fontFamily
                     anchors.bottom: parent.bottom; width: parent.width
                     horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; textFormat: Text.PlainText
-                    text: tile.modelData.name; color: root.selection === tile.index ? "#ff8992" : "#dfcbd3"
+                    text: tile.modelData.name; color: root.selection === tile.index ? Style.accent : Style.muted
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -281,9 +302,10 @@ Item {
         }
         Rectangle {
             anchors.bottom: parent.bottom
-            width: parent.width; height: 46; radius: 16; color: "#29232d"
+            width: parent.width; height: 46; radius: 16; color: Style.card
             Text {
-                x: 16; anchors.verticalCenter: parent.verticalCenter; color: "#c9adb8"
+                font.family: Style.fontFamily
+                x: 16; anchors.verticalCenter: parent.verticalCenter; color: Style.muted
                 visible: !search.text
                 text: root.wallpaper ? "Filter wallpapers" : "Search applications"
             }
@@ -291,9 +313,11 @@ Item {
                 id: search
                 x: 16; width: parent.width - (root.wallpaper ? 224 : 72)
                 anchors.verticalCenter: parent.verticalCenter
-                color: "#fff2f5"; font.pixelSize: 15; clip: true; selectByMouse: true
+                color: Style.text; font.pixelSize: 15; clip: true; selectByMouse: true
                 Keys.priority: Keys.BeforeItem
                 Keys.onPressed: event => {
+                    if (!root.expanded) return
+                    if (!hover.hovered) dismiss.restart()
                     event.accepted = true
                     if (event.key === Qt.Key_Escape) root.close()
                     else if (event.key === Qt.Key_Down || (root.wallpaper && event.key === Qt.Key_Right)) root.choose(root.selection + 1)
@@ -306,8 +330,9 @@ Item {
                 }
             }
             Text {
+                font.family: Style.fontFamily
                 anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-                color: "#ffacb7"; text: root.wallpaper ? (root.catalog.message || "Apply wallpaper") : "×"
+                color: Style.accent; text: root.wallpaper ? (root.catalog.message || "Apply wallpaper") : "×"
                 font.pixelSize: root.wallpaper ? 13 : 22
                 MouseArea {
                     anchors.fill: parent; anchors.margins: -8

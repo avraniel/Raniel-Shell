@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "../core"
 import Quickshell
 import Quickshell.Networking
 import Quickshell.Services.UPower
@@ -8,13 +9,14 @@ Item {
     id: rail
     required property Workspaces workspaces
     property date now: new Date()
-    Timer { running: true; repeat: true; interval: 1000; onTriggered: rail.now = new Date() }
+    Timer { running: true; repeat: true; interval: 15000; onTriggered: rail.now = new Date() }
 
     Text {
+        font.family: Style.fontFamily
         anchors.horizontalCenter: parent.horizontalCenter
         y: 12
         text: "R"
-        color: "#ff8992"
+        color: Style.accent
         font { pixelSize: 20; bold: true }
     }
     Rectangle {
@@ -23,7 +25,7 @@ Item {
         width: 38
         height: Math.max(0, Math.min(rail.height / 2 - 120, list.contentHeight + 12))
         radius: 19
-        color: "#282129"
+        color: Style.card
         ListView {
             id: list
             anchors.fill: parent
@@ -31,6 +33,12 @@ Item {
             clip: true
             model: rail.workspaces.count
             currentIndex: rail.workspaces.current - 1
+            highlightMoveDuration: Style.duration(Style.microMs)
+            highlightMoveVelocity: -1
+            highlight: Item {
+                width: 26; height: 34
+                Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: 13; color: Style.accent }
+            }
             delegate: Item {
                 id: cell
                 required property int index
@@ -41,12 +49,13 @@ Item {
                     width: 26
                     height: 26
                     radius: 13
-                    color: cell.ListView.isCurrentItem ? "#ff8992" : hit.containsMouse ? "#58323d" : "transparent"
-                    Behavior on color { ColorAnimation { duration: 140 } }
+                    color: !cell.ListView.isCurrentItem && hit.containsMouse ? Style.raised : "transparent"
+                    Behavior on color { ColorAnimation { duration: Style.duration(Style.microMs) } }
                     Text {
+                        font.family: Style.fontFamily
                         anchors.centerIn: parent
                         text: cell.index + 1
-                        color: cell.ListView.isCurrentItem ? "#211319" : "#f4dce1"
+                        color: cell.ListView.isCurrentItem ? Style.ink : Style.text
                         font.bold: true
                     }
                 }
@@ -60,10 +69,11 @@ Item {
         }
     }
     Text {
+        font.family: Style.fontFamily
         anchors.centerIn: parent
         rotation: 90
         text: rail.workspaces.current ? "Desktop " + rail.workspaces.current : "KWin unavailable"
-        color: "#ddb6bf"
+        color: Style.muted
         font { pixelSize: 13; letterSpacing: 1.4 }
     }
     Column {
@@ -72,10 +82,11 @@ Item {
         anchors.bottomMargin: 20
         spacing: 16
         Text {
+            font.family: Style.fontFamily
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(rail.now, "hh\nmm")
-            color: "#fff3f4"
-            font { pixelSize: 16; bold: true }
+            color: Style.text
+            font { pixelSize: Style.heading; bold: true }
         }
         StatusIcon {
             available: Networking.backend !== NetworkBackendType.None
@@ -100,14 +111,17 @@ Item {
             id: icon
             anchors.centerIn: parent
             sourceSize: Qt.size(20, 20)
+            Behavior on opacity { NumberAnimation { duration: Style.duration(Style.microMs) } }
+            opacity: status === Image.Ready ? 1 : 0
             source: parent.available ? Quickshell.iconPath(parent.iconName) : ""
         }
         Text {
+            font.family: Style.fontFamily
             anchors.centerIn: parent
             visible: icon.status !== Image.Ready
             text: parent.available ? parent.fallback : "—"
-            color: "#ff8992"
-            font.pixelSize: 12
+            color: Style.accent
+            font.pixelSize: Style.small
         }
     }
 }
