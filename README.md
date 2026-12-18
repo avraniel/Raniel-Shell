@@ -74,7 +74,9 @@ scripts/install.sh
 qs -p "${XDG_DATA_HOME:-$HOME/.local/share}/raniel-shell/current/shell.qml"
 ```
 
-Each install creates a new release under the user data directory. After two or more installs, stop the shell and run `scripts/install.sh rollback` to swap current and previous. Restart with the same qs command. For the first install, stop it and start the [pre-Fusion revision](https://github.com/avraniel/Raniel-Shell/tree/803df414455f3ca2125825e7473863422d74f382) from a separate checkout if needed. To uninstall, stop the shell and remove only its `raniel-shell` data directory. Keep the launcher settings file if you want to retain pins. No startup files are created.
+Each install creates a new release under the user data directory. After two or more installs, stop the shell and run `scripts/install.sh rollback` to swap current and previous. Restart with the same qs command. For the first install, stop it and start the [pre-Fusion revision](https://github.com/avraniel/Raniel-Shell/tree/803df414455f3ca2125825e7473863422d74f382) from a separate checkout if needed. To uninstall, stop the shell and remove only its `raniel-shell` data directory. Keep the launcher settings file if you want to retain pins.
+
+After manually confirming the shell works on your Plasma session, `scripts/autostart.sh enable` installs the current release and switches the `graphical-session.target` user service from `dynamic-island.service` to `raniel-shell.service`. It leaves Dynamic Island's service and files in place. Run `scripts/autostart.sh rollback` to stop Raniel Shell and re-enable Dynamic Island. The older `scripts/install.sh rollback` swaps between Raniel Shell releases and does not change autostart.
 
 ## Earlier dashboard previews
 
@@ -87,7 +89,7 @@ Stop the foreground instance with Ctrl+C. Run `qs -p "$PWD/controls.qml"` for th
 
 Run `scripts/check.sh` for structure and qmllint. Run `scripts/smoke.sh` and `QT_SCALE_FACTOR=1.25 scripts/smoke.sh` for offscreen component tests with Quickshell 0.3.2. These use QtTest pointer events, simulated audio and radio devices, weather, CAVA and qdbus6 responses and regular windows and cannot verify compositor behavior.
 
-Before enabling autostart, test each desktop entrypoint separately on Plasma Wayland with matching Quickshell and Qt builds.
+Before enabling autostart, test each desktop entrypoint separately on Plasma Wayland with matching Quickshell and Qt builds. The autostart switch is opt-in and has a rollback command.
 
 1. Place an application beneath the overlay. Verify clicks and scrolling outside the panel, including transparent lower corners and the top strip. Check while collapsed, expanded and reversing.
 2. Open one output independently, then both. Check centering at different scales, hotplug an external display and verify the remaining overlay still responds.
@@ -102,7 +104,7 @@ Before enabling autostart, test each desktop entrypoint separately on Plasma Way
 
 ## Safety
 
-This does **not** disable Plasma panels, alter KWin, or change Raniel Island. The shell deliberately avoids systemd services and autostart to prevent conflicts. Run only one shell overlay at first while testing.
+This does **not** disable Plasma panels, alter KWin, or change Raniel Island. The shell does not install or enable a systemd user service by default. The opt-in autostart script switches away from Dynamic Island and includes a rollback command. Run only one shell overlay at first while testing.
 
 ## References and credit
 
