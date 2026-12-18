@@ -18,7 +18,8 @@
 
 ## Phase 2 — side panels
 - [x] Left quick controls with animated hover and reduced motion
-- [ ] Right notifications/OSD
+- [x] Right notification drawer
+- [ ] Standalone OSD
 - [ ] Validate PipeWire audio and NetworkManager/Bluetooth controls on live hardware
 - [ ] KDE native notifications integration without duplicate popups
 
@@ -29,9 +30,19 @@
 - [ ] Palette transitions
 
 ## Phase 4 — packaging and release
-- [ ] Config file, theme presets (Cyberpunk Red/Minimal Black/Glass)
+- [x] Shared QML configuration and theme presets
 - [ ] Single-instance protection and safe KDE autostart opt-in
-- [ ] Disabling/uninstall path and smoke tests
+- [x] Manual uninstall instructions and smoke tests
 
 ### Hard constraints
 Do not replace KWin or Plasma; do not touch the separate Raniel Island source. Preserve functional pointer input to the desktop and applications. Avoid dependencies on Hyprland-only IPC. All integrations must be testable on Plasma Wayland.
+
+## Fusion development branch
+
+- [x] Shared motion presets, independent reduced motion and three theme palettes
+- [x] Shared MPRIS, spectrum, metrics and weather state with demand tracking
+- [x] Animated right notification history and optional KWin event bridge
+- [x] Input geometry, service, launcher and frame interval fixtures
+- [x] Versioned manual installation and rollback
+- [ ] Complete [live Plasma acceptance](VALIDATION.md) before considering autostart
+- [ ] Investigate tail latency at high scale on GPU hardware and compact layouts on small displays

@@ -2,11 +2,36 @@
 
 An independent, optional **Quickshell/QML desktop enhancement for KDE Plasma Wayland**. Inspired by the visual interaction concepts of Caelestia Shell and bnsplits dotfiles; not a fork or a drop-in replacement for Plasma/KWin.
 
-![Dashboard preview with sample data](docs/dashboard.png)
+## Fusion preview
 
-![Media controls with simulated playback](docs/media.png)
+This development branch is for manual testing. [Validation and open issues](docs/VALIDATION.md) tracks the live KDE checks that still need to pass. Run just one entrypoint at a time.
 
-*Offscreen previews with sample data.*
+```bash
+git clone --branch feature/caelestia-fusion https://github.com/avraniel/Raniel-Shell.git
+cd Raniel-Shell
+qs -p "$PWD/shell.qml"
+```
+
+Stop with Ctrl+C. To try a different preset, restart with one of these commands.
+
+```bash
+RANIEL_MOTION=Elastic RANIEL_THEME=Glass qs -p "$PWD/shell.qml"
+RANIEL_MOTION=Minimal RANIEL_THEME="Minimal Black" qs -p "$PWD/shell.qml"
+RANIEL_REDUCED_MOTION=1 qs -p "$PWD/shell.qml"
+```
+
+| Variable | Choices |
+|---|---|
+| `RANIEL_MOTION` | `Fluid` (default), `Classic`, `Elastic`, `Minimal` |
+| `RANIEL_THEME` | `Cyberpunk Red` (default), `Minimal Black`, `Glass` |
+| `RANIEL_REDUCED_MOTION` | `1` skips transitions and the live spectrum independently of the preset |
+| `RANIEL_NOTIFICATIONS` | `0` disables the passive Plasma subscription |
+
+Edit [Style.qml](modules/core/Style.qml) for durations in milliseconds, Qt easing curves, overshoot, palette, font, radii, spacing and border thickness. Classic keeps the earlier fixed-width dashboard and easing. Fluid opens from a narrower trigger. Elastic adds a bounded overshoot on opening. Minimal caps transition times at 115 ms. Glass uses translucency without requesting compositor blur.
+
+## Right notifications
+
+Hover near the top of the right edge, starting 58 logical pixels below the top. With Python GObject bindings and a compatible Plasma notification service the panel retains up to 20 recent app names and summaries in memory. It starts empty, skips transient notices, and never claims the notification service or produces popups. Clear removes only the local list. Disabling the watcher or losing the service leaves the drawer unavailable. This is separate from Plasma’s own history.
 
 ## Bottom launcher
 
@@ -28,28 +53,25 @@ Move the pointer to the top-center strip (8 logical pixels high) to reveal the d
 - Media prefers a playing MPRIS player and shows album art, previous, play/pause and next controls. The 48-bar visualizer uses CAVA with the PulseAudio output monitor (including PipeWire-Pulse) while playing on the Media tab. Reduced motion disables the visualizer.
 - Performance uses Python 3 to sample CPU and RAM from /proc and CPU temperature from Linux thermal zones or hwmon. A dash indicates missing data.
 - Workspaces shows numbered KWin desktops. Click a tile to switch via qdbus6.
-- Dashboard displays local time, the current month, a mini-player and weather. Click the artwork to open Media. While Dashboard is open, curl requests current conditions from [Open-Meteo](https://open-meteo.com/) with London as a sample location. Edit `city` and `coordinates` in `modules/dashboard/Weather.qml` to change it. Each output caches successful results for 15 minutes. Set `weatherEnabled` to false in Dashboard.qml to disable requests.
+- Dashboard displays local time, the current month, a mini-player and weather. Click the artwork to open Media. While Dashboard is open, curl requests current conditions from [Open-Meteo](https://open-meteo.com/) with fixed London coordinates. Change `city` and `coordinates` in `modules/dashboard/Services.qml` to select another location. All outputs share a 15-minute cache. Set `weatherEnabled` to false in Dashboard.qml to disable requests.
 
-Edit `durationMs`, `curve` (for example `Easing.InOutCubic`) and `reducedMotion` in `modules/dashboard/Dashboard.qml`. A single animated value drives the outline, dimensions and fade.
+## Dependencies and installation
 
-**Manual testing only.** Live KWin input routing and output changes still need validation.
+Use Plasma 6 Wayland and Quickshell with a matching Qt build, Qt Quick Shapes, Layouts, Controls, Qt Core and the Quickshell Wayland, Networking, Bluetooth, UPower, MPRIS, PipeWire and IO modules. Tests use QtTest and Qt 6 qmllint. Python 3 supplies the metrics and gallery readers. Python GObject bindings enable KWin signals and KDE notification watching. qdbus6 supplies workspace switching and the polling fallback. Weather uses curl. Playback visualization uses CAVA and PulseAudio or PipeWire-Pulse. Applying an image requires plasma-apply-wallpaperimage.
 
-## Prerequisites
-
-- KDE Plasma 6 running on Wayland
-- Quickshell and its Wayland layer-shell support installed
-- Qt Quick, Shapes, Controls and Layouts. QtTest and Qt 6 qmllint are used by the tests.
-- Python 3, curl, qdbus6 and plasma-apply-wallpaperimage for desktop integrations. CAVA is optional for visualization.
-
-## Run (manual test)
+Manual testing from the checkout requires no installer. To keep versioned user copies, stop the running instance, then run:
 
 ```bash
-git clone https://github.com/avraniel/Raniel-Shell.git
-cd Raniel-Shell
-qs -p "$PWD/shell.qml"
+scripts/install.sh
+qs -p "${XDG_DATA_HOME:-$HOME/.local/share}/raniel-shell/current/shell.qml"
 ```
 
-If `qs` is not present, install Quickshell according to its distribution documentation. Close the terminal process to stop the prototype. Do not autostart yet.
+Each install creates a new release under the user data directory. After two or more installs, stop the shell and run `scripts/install.sh rollback` to swap current and previous. Restart with the same qs command. For the first install, stop it and start the [pre-Fusion revision](https://github.com/avraniel/Raniel-Shell/tree/803df414455f3ca2125825e7473863422d74f382) from a separate checkout if needed. To uninstall, stop the shell and remove only its `raniel-shell` data directory. Keep the launcher settings file if you want to retain pins. No startup files are created.
+
+## Earlier dashboard previews
+
+![Dashboard with sample data](docs/dashboard.png)
+![Media with simulated playback](docs/media.png)
 
 ## Rollback and validation
 
@@ -76,8 +98,8 @@ This does **not** disable Plasma panels, alter KWin, or change Raniel Island. Th
 
 ## References and credit
 
-Animation ideas studied from:
+The implementation draws on these references.
 - https://github.com/caelestia-dots/shell
 - https://github.com/bnsplits/dotfiles
 
-This project uses an original implementation of its initial prototype. Check upstream licenses before reusing or distributing their code or visual assets.
+Fusion uses original QML. The reference video and third-party assets are excluded. Check upstream licenses before reusing or distributing their code or visual assets.
