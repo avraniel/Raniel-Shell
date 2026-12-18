@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
-import Quickshell.Io
-import Quickshell.Services.Mpris
+import "../core"
+import "."
 
 Item {
     id: root
@@ -17,11 +17,8 @@ Item {
     readonly property int corner: Math.min(22, Math.floor((height - 8) / 2))
     readonly property real edge: (parent.width - width) / 2
     property date now: new Date()
-    readonly property var players: Mpris.players.values
-    readonly property var player: players.find(p => p.isPlaying)
-        ?? players.find(p => p.trackTitle) ?? players.find(p => p.canTogglePlaying)
-        ?? players[0] ?? null
-    property var metrics: ({})
+    readonly property var player: Services.player
+    readonly property var metrics: Services.metrics
     property bool weatherEnabled: true
     required property var workspaces
 
@@ -91,15 +88,16 @@ Item {
     }
 
     Timer {
-        running: true
+        running: root.expanded && root.tab === 3
+        triggeredOnStart: true
         repeat: true
-        interval: 1000
+        interval: 15000
         onTriggered: root.now = new Date()
     }
-    Process {
-        running: root.expanded && (root.tab === 1 || root.tab === 3)
-        command: ["python3", decodeURIComponent(Qt.resolvedUrl("metrics.py").toString().replace(/^file:\/\//, ""))]
-        stdout: SplitParser { onRead: line => root.metrics = JSON.parse(line) }
+    Demand {
+        owner: Services
+        service: "metricUsers"
+        active: root.expanded && root.tab === 1
     }
     MouseArea {
         anchors.fill: parent

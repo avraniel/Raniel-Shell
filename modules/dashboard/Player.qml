@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell.Io
+import "../core"
+import "."
 
 Rectangle {
     id: card
@@ -8,23 +9,12 @@ Rectangle {
     required property bool active
     required property bool instant
     property bool compact: false
-    property var levels: []
+    readonly property var levels: visualizing ? Services.levels : []
     property bool visualizing: active && !compact && !instant && !!player?.isPlaying
-    onVisualizingChanged: if (!visualizing) levels = []
     color: compact ? "#2e222b" : "transparent"
     radius: 18
 
-    Process {
-        running: card.visualizing
-        command: ["cava", "-p", decodeURIComponent(Qt.resolvedUrl("cava.conf").toString().replace(/^file:\/\//, ""))]
-        stdout: SplitParser {
-            onRead: line => {
-                const bars = line.trim().split(";")
-                if (bars.length >= 48) card.levels = bars.slice(0, 48).map(Number)
-            }
-        }
-        onExited: card.levels = []
-    }
+    Demand { owner: Services; service: "audioUsers"; active: card.visualizing }
     Item {
         id: disc
         width: card.compact ? Math.min(card.width - 34, card.height * 0.39) : Math.min(card.width * 0.28, card.height * 0.59)
