@@ -7,6 +7,7 @@ Item {
     property bool listen: true
     property bool available: false
     property var notices: []
+    signal previewRequested()
     function accept(event) {
         switch (event.kind) {
         case "desktop":
@@ -22,8 +23,11 @@ Item {
             if (!available) notices = []
             break
         case "notice":
-            if (available)
+            if (available) {
+                const replacement = notices.some(n => n.number === event.number || n.number === event.previous)
                 notices = [event, ...notices.filter(n => n.number !== event.number && n.number !== event.previous)].slice(0, 20)
+                if (event.preview && !replacement) previewRequested()
+            }
         }
     }
     Process {

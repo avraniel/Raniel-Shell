@@ -34,6 +34,7 @@ ShellRoot {
         model: Quickshell.screens
         PanelWindow {
             required property var modelData
+            id: overlay
             screen: modelData
             anchors { top: true; left: true; right: true; bottom: true }
             color: "transparent"
@@ -74,7 +75,11 @@ ShellRoot {
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
             }
-            Notifications { id: notices; events: feed }
+            Notifications {
+                id: notices
+                events: feed
+                previewEnabled: overlay.modelData === Quickshell.screens[0]
+            }
             QuickControls {
                 id: controls
                 railWidth: shell.railWidth

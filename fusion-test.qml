@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtTest
 import Quickshell
 import "modules/core"
 import "modules/dashboard"
@@ -24,7 +25,8 @@ ShellRoot {
             Launcher { id: bottom; catalog: catalogModel }
         }
         QuickControls { id: leftPanel; railWidth: rail.width }
-        Notifications { id: rightPanel; events: feed }
+        TestCase { id: pointer; when: false }
+        Notifications { id: rightPanel; events: feed; previewMs: 480 }
         property OverlayMask input: OverlayMask {
             id: regionsModel
             sidebar: rail
@@ -88,6 +90,25 @@ ShellRoot {
                 if (tick === 46) {
                     if (topPanel.height !== Style.border || bottom.height !== Style.border ||
                         leftPanel.width !== 0 || rightPanel.width !== Style.border) throw Error("Close did not settle")
+                    feed.accept({kind: "watch", available: true})
+                    feed.accept({kind: "notice", number: 10, title: "Silent", app: "Test", preview: false})
+                    if (rightPanel.expanded) throw Error("Silent notice triggered preview")
+                    feed.accept({kind: "notice", number: 11, title: "New", app: "Test", preview: true})
+                    if (!rightPanel.expanded || rightPanel.displayed.length !== 1 || rightPanel.displayed[0].number !== 11) throw Error("Automatic preview missing")
+                }
+                if (tick === 56) {
+                    if (rightPanel.expanded) throw Error("Preview did not close")
+                    feed.accept({kind: "notice", number: 11, title: "Replacement", app: "Test", preview: true})
+                    if (rightPanel.expanded) throw Error("Replacement reopened preview")
+                    feed.accept({kind: "notice", number: 12, title: "Next", app: "Test", preview: true})
+                }
+                if (tick === 62) pointer.mouseMove(rightPanel, 100, 100)
+                if (tick === 67) {
+                    if (!rightPanel.expanded || rightPanel.displayed.length !== 3) throw Error("Hover did not show history")
+                    pointer.mouseMove(rightPanel.parent, 500, 530)
+                }
+                if (tick === 74) {
+                    if (rightPanel.expanded) throw Error("Preview stayed open after leave")
                     const f = screenWindow.frames.sort((a,b) => a-b)
                     console.log("Fusion passed", Style.motion, Style.theme, Style.reduced, "samples", f.length,
                                 "median ms", f[Math.floor(f.length / 2)], "p95 ms", f[Math.floor(f.length * 0.95)])

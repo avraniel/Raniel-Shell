@@ -61,6 +61,18 @@ class Bridge:
         self.owner = None
         emit(kind='watch', available=False)
 
+    def can_preview(self):
+        if os.getenv('RANIEL_AUTO_PREVIEW') == '0':
+            return False
+        try:
+            inhibited, = self.call(self.owner, '/org/freedesktop/Notifications',
+                                   'org.freedesktop.DBus.Properties', 'Get',
+                                   GLib.Variant('(ss)', (SERVICE, 'Inhibited'))).unpack()
+            return inhibited is False
+        except GLib.Error:
+            # Keep the history available, but respect an unknown DND state.
+            return False
+
     def receive(self, bus, sender, path, interface, method, args, invocation):
         if sender != self.owner:
             invocation.return_dbus_error('org.freedesktop.DBus.Error.AccessDenied', 'Unexpected sender')
@@ -69,7 +81,7 @@ class Bridge:
         if method == 'Notify':
             item = notification(args.unpack())
             if item:
-                emit(**item)
+                emit(**item, preview=self.can_preview())
 
     def changed(self, bus, sender, path, interface, name, args):
         if name in ('currentChanged', 'countChanged', 'desktopsChanged'):

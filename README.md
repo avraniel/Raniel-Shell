@@ -31,7 +31,7 @@ Edit [Style.qml](modules/core/Style.qml) for durations in milliseconds, Qt easin
 
 ## Right notifications
 
-Hover near the top of the right edge, starting 58 logical pixels below the top. With Python GObject bindings and a compatible Plasma notification service the panel retains up to 20 recent app names and summaries in memory. It starts empty, skips transient notices, and never claims the notification service or produces popups. Clear removes only the local list. Disabling the watcher or losing the service leaves the drawer unavailable. This is separate from Plasma’s own history.
+New notifications briefly reveal the latest summary on the first Quickshell output for 4.5 seconds. Hover to keep the panel open and see its history, or use the right edge starting 58 logical pixels below the top. Set `RANIEL_AUTO_PREVIEW=0` for hover only. Updates to existing entries and notifications received when Plasma reports inhibition or the inhibition state is unknown do not trigger a reveal. With Python GObject bindings and a compatible Plasma notification service the panel retains up to 20 recent app names and summaries in memory. It starts empty, skips transient notices, and never claims the notification service. Plasma may also show its own native popup. Keep the KDE Notifications widget active, for example in an auto-hidden panel. Clear removes only the local list. Disabling the watcher or losing the service leaves the drawer unavailable. This is separate from Plasma’s own history.
 
 ## Bottom launcher
 

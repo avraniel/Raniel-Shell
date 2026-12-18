@@ -25,4 +25,19 @@ received = []
 events.emit = lambda **kwargs: received.append(kwargs)
 bridge.desktops()
 assert received == [dict(kind='desktop', current=2, count=2)]
+class NotificationBus:
+    def __init__(self, inhibited):
+        self.inhibited = inhibited
+
+    def call_sync(self, *args):
+        assert args[3] == 'Get' and args[4].unpack() == (events.SERVICE, 'Inhibited')
+        return events.GLib.Variant('(v)', (events.GLib.Variant('b', self.inhibited),))
+
+events.os.environ.pop('RANIEL_AUTO_PREVIEW', None)
+bridge.bus = NotificationBus(True)
+assert not bridge.can_preview()
+bridge.bus = NotificationBus(False)
+assert bridge.can_preview()
+events.os.environ['RANIEL_AUTO_PREVIEW'] = '0'
+assert not bridge.can_preview()
 print('Plasma event fixtures passed')
