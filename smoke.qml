@@ -29,6 +29,14 @@ ShellRoot {
         height: 420
         TestCase { id: pointer; when: false }
         Weather { id: sampleWeather; width: 250; height: 92; active: true }
+        Weather { id: otherWeather; visible: false; active: true }
+        Player {
+            id: otherPlayer
+            visible: false
+            active: true
+            player: samplePlayer.player
+            instant: false
+        }
         Player {
             id: samplePlayer
             y: 100; width: 640; height: 300
@@ -84,7 +92,13 @@ ShellRoot {
                     if (spaces.current !== 2 || spaces.count !== 4) throw Error("Workspace query failed")
                     if (sampleWeather.reading !== "12°C   Partly cloudy" || samplePlayer.levels.length !== 48
                             || samplePlayer.levels[0] !== 50) throw Error("Weather or visualizer failed")
+                    if (Services.audioUsers !== 2 || Services.weatherUsers !== 2)
+                        throw Error("Shared subscriptions missing")
                     samplePlayer.active = false
+                    if (Services.audioUsers !== 1 || otherPlayer.levels.length !== 48)
+                        throw Error("Closing one output stopped the spectrum")
+                    otherPlayer.active = false
+                    if (Services.audioUsers !== 0) throw Error("Leaked spectrum consumer")
                     spaces.activate(3)
                 }
                 if (tick === 36 && spaces.current !== 3) throw Error("Workspace activation failed")

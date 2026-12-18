@@ -16,10 +16,12 @@ esac
 STUB
 cat > "$runtime/curl" <<'STUB'
 #!/usr/bin/env bash
+echo fetch >> "$XDG_RUNTIME_DIR/weather.calls"
 echo '{"current":{"temperature_2m":12,"weather_code":1}}'
 STUB
 cat > "$runtime/cava" <<'STUB'
 #!/usr/bin/env bash
+echo start >> "$XDG_RUNTIME_DIR/audio.calls"
 printf '50;%.0s' {1..48}
 echo
 exec sleep 6
@@ -28,6 +30,8 @@ chmod +x "$runtime"/{qdbus6,curl,cava}
 echo 2 > "$runtime/current"
 export PATH="$runtime:$PATH"
 timeout 10 qs -p "$PWD/smoke.qml" 2>&1 | tee "$runtime/output"
+test "$(wc -l < "$runtime/weather.calls")" -eq 1
+test "$(wc -l < "$runtime/audio.calls")" -eq 1
 grep -q 'Smoke passed' "$runtime/output"
 if grep -E 'TypeError|ReferenceError|Binding loop|Error: |Cannot assign' "$runtime/output"; then exit 1; fi
 export XDG_CONFIG_HOME="$runtime/config" XDG_DATA_HOME="$runtime/data"

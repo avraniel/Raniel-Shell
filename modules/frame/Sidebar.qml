@@ -107,6 +107,11 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: 36
         height: 20
+        Rectangle {
+            anchors.centerIn: parent
+            width: 26; height: 23; radius: 8
+            color: Style.shadow
+        }
         Image {
             id: icon
             anchors.centerIn: parent

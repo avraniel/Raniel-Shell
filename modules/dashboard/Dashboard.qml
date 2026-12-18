@@ -14,7 +14,7 @@ Item {
     readonly property real progress: morph.progress
     readonly property real t: morph.progress
     readonly property int corner: Math.min(Style.corner, Math.floor((height - Style.border) / 2))
-    readonly property real edge: (parent.width - width) / 2
+    readonly property real edge: x
     property date now: new Date()
     readonly property var player: Services.player
     readonly property var metrics: Services.metrics
@@ -97,15 +97,15 @@ Item {
     }
     Item {
         anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
+        anchors.leftMargin: Style.padding
+        anchors.rightMargin: Style.padding
         anchors.bottomMargin: 14
         clip: true
         visible: root.height > 24
         enabled: root.expanded
         opacity: morph.opacity
         Item {
-            width: root.openWidth - 32
+            width: root.openWidth - 2 * Style.padding
             anchors.horizontalCenter: parent.horizontalCenter
             height: root.bodyHeight - 14
             anchors.bottom: parent.bottom

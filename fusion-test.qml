@@ -67,10 +67,16 @@ ShellRoot {
                     feed.accept({kind: "notice", number: 2, previous: 1, title: "Update", app: "Preview"})
                     if (feed.notices.length !== 1 || desktops.current !== 2) throw Error("Event dispatch failed")
                 }
-                if (tick <= 11) screenWindow.openAll(tick % 2 === 1)
+                if (tick <= 11) {
+                    screenWindow.openAll(tick % 2 === 1)
+                    if (Style.reduced && topPanel.progress !== (tick % 2))
+                        throw Error("Reduced motion delayed transition")
+                }
                 if (tick === 20) {
                     if (topPanel.height !== 472 || bottom.height !== 484 || rightPanel.width !== 356
                         || leftPanel.width !== 322) throw Error("Expansion did not settle")
+                    feed.accept({kind: "watch", available: false})
+                    if (feed.notices.length) throw Error("Lost service retained notices")
                     screenWindow.sampling = true
                     screenWindow.openAll(false)
                 }

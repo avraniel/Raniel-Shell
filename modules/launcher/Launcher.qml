@@ -14,10 +14,14 @@ Item {
     property int selection: 0
     readonly property bool wallpaper: mode === 3
     readonly property int corner: Math.min(Style.corner, Math.floor((height - Style.border) / 2))
-    readonly property var matches: {
+    readonly property var matches: wallpaper ? filteredImages : filteredApps
+    readonly property var filteredImages: {
+        const words = wallpaper ? query.toLowerCase().trim().split(/\s+/) : []
+        return catalog.wallpapers.filter(w => words.every(s => w.name.toLowerCase().includes(s)))
+    }
+    readonly property var filteredApps: {
         const words = query.toLowerCase().trim().split(/\s+/)
-        if (wallpaper) return catalog.wallpapers.filter(w => words.every(s => w.name.toLowerCase().includes(s)))
-        const source = mode === 0 ? catalog.apps : (mode === 1 ? catalog.favorites : catalog.recent)
+        const source = (mode === 0 || wallpaper) ? catalog.apps : (mode === 1 ? catalog.favorites : catalog.recent)
             .map(id => catalog.apps.find(a => a.id === id)).filter(Boolean)
         const results = source.filter(a => {
             const text = [a.name, a.genericName, a.id, ...(a.keywords || [])].join(" ").toLowerCase()
@@ -48,7 +52,10 @@ Item {
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
 
+    // Give keyboard users time to continue typing after leaving the pointer target.
+    Timer { id: typingGrace; interval: 1400; onTriggered: if (!hover.hovered) root.close() }
     function close() {
+        typingGrace.stop()
         expanded = false
         search.focus = false
         dismiss.stop()
@@ -70,7 +77,7 @@ Item {
     onModeChanged: {
         query = ""
         if (mode === 3) catalog.scan()
-        if (expanded && !instant) categoryFade.restart()
+        if (expanded && !instant && mode !== 3 && gallery.opacity === 0) categoryFade.restart()
         search.forceActiveFocus()
     }
     onExpandedChanged: if (expanded) {
@@ -84,6 +91,7 @@ Item {
         onHoveredChanged: {
             if (hovered) {
                 dismiss.stop()
+                typingGrace.stop()
                 root.expanded = true
             } else if (root.expanded) dismiss.restart()
         }
@@ -153,13 +161,17 @@ Item {
             id: apps
             NumberAnimation {
                 id: categoryFade
-                targets: [apps, gallery]
+                target: apps.contentItem
                 property: "opacity"; from: 0.18; to: 1
                 duration: Style.duration(Style.fadeMs)
             }
             y: 45; width: parent.width; height: Math.max(0, parent.height - 104)
-            clip: true; visible: !root.wallpaper
-            model: visible ? root.matches : []
+            clip: true
+            opacity: root.wallpaper ? 0 : 1
+            visible: opacity > 0
+            enabled: !root.wallpaper
+            Behavior on opacity { enabled: !root.instant; NumberAnimation { duration: Style.duration(Style.fadeMs) } }
+            model: visible ? root.filteredApps : []
             currentIndex: root.selection
             delegate: Rectangle {
                 id: row
@@ -239,11 +251,14 @@ Item {
                         ? gallery.targetIndex : gallery.position + gap * (1 - Math.exp(-dt / 0.032))
                 }
             }
-            visible: root.wallpaper
+            opacity: root.wallpaper ? 1 : 0
+            visible: opacity > 0
+            enabled: root.wallpaper
+            Behavior on opacity { enabled: !root.instant; NumberAnimation { duration: Style.duration(Style.fadeMs) } }
             orientation: ListView.Horizontal
             y: 46; width: parent.width; height: Math.max(0, parent.height - 110)
             clip: true; spacing: Style.gap
-            model: visible ? root.matches : []
+            model: visible ? root.filteredImages : []
             WheelHandler {
                 target: null
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -317,7 +332,7 @@ Item {
                 Keys.priority: Keys.BeforeItem
                 Keys.onPressed: event => {
                     if (!root.expanded) return
-                    if (!hover.hovered) dismiss.restart()
+                    if (!hover.hovered) { dismiss.stop(); typingGrace.restart() }
                     event.accepted = true
                     if (event.key === Qt.Key_Escape) root.close()
                     else if (event.key === Qt.Key_Down || (root.wallpaper && event.key === Qt.Key_Right)) root.choose(root.selection + 1)
