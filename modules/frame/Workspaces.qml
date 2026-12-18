@@ -3,6 +3,7 @@ import Quickshell.Io
 
 Item {
     id: root
+    property bool live: false
     property int current: 0
     property int count: 0
     readonly property string label: current ? "Desktop " + current + " of " + count : "KWin unavailable"
@@ -14,14 +15,14 @@ Item {
     }
     Process {
         id: change
-        onExited: refresh.restart()
+        onExited: if (!root.live) refresh.restart()
     }
     Timer {
         id: refresh
         interval: 3000
         repeat: true
         triggeredOnStart: true
-        running: true
+        running: !root.live
         onTriggered: if (!query.running) query.running = true
     }
     Process {
@@ -29,6 +30,7 @@ Item {
         command: ["sh", "-c", "a=$(qdbus6 org.kde.KWin /KWin currentDesktop) && b=$(qdbus6 org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.count) && echo \"$a $b\""]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (root.live) return
                 const pair = text.trim().split(" ").map(Number)
                 const valid = pair.length === 2 && pair[0] > 0 && pair[0] <= pair[1]
                 root.count = valid ? pair[1] : 0

@@ -50,24 +50,7 @@ Item {
     }
     HoverHandler { id: surface }
 
-    // The flares join the rail outside the input mask.
-    Shape {
-        visible: root.width > 0
-        anchors.fill: parent
-        ShapePath {
-            fillColor: Style.surface
-            strokeWidth: -1
-            startX: 0; startY: -root.radius
-            PathQuad { controlX: 0; controlY: 0; x: root.radius; y: 0 }
-            PathLine { x: root.width - root.radius; y: 0 }
-            PathQuad { controlX: root.width; controlY: 0; x: root.width; y: root.radius }
-            PathLine { x: root.width; y: root.height - root.radius }
-            PathQuad { controlX: root.width; controlY: root.height; x: root.width - root.radius; y: root.height }
-            PathLine { x: root.radius; y: root.height }
-            PathQuad { controlX: 0; controlY: root.height; x: 0; y: root.height + root.radius }
-        }
-        Rectangle { x: -2; width: 3; height: root.height; color: Style.surface }
-    }
+    EdgeSurface { anchors.fill: parent; radius: root.radius }
     Item {
         anchors.fill: parent
         clip: true

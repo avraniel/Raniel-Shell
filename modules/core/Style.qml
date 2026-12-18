@@ -39,7 +39,7 @@ Singleton {
     property color warm: black ? "#bbbbbb" : "#ffba92"
     property color cool: black ? "#999999" : "#ec9abc"
     property color shadow: glass ? "#55000000" : "#32000000"
-    property string fontFamily: Qt.application.font.family
+    property string fontFamily: "Sans Serif"
     property int small: 12
     property int body: 14
     property int heading: 16

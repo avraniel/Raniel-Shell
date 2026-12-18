@@ -11,7 +11,8 @@ import "modules/launcher"
 ShellRoot {
     id: shell
     readonly property int railWidth: 52
-    Workspaces { id: spaces }
+    Workspaces { id: desktops }
+    Events { id: feed; spaces: desktops }
     Catalog { id: catalogModel }
     Variants {
         model: Quickshell.screens
@@ -48,38 +49,16 @@ ShellRoot {
                 width: shell.railWidth
                 height: parent.height
                 color: Style.surface
-                Sidebar { anchors.fill: parent; workspaces: spaces }
+                Sidebar { anchors.fill: parent; workspaces: desktops }
             }
 
             // Decorative shoulders and the desktop border pass clicks through.
-            mask: Region {
-                item: rail
-                Region {
-                    intersection: Intersection.Combine
-                    x: shell.railWidth + Math.round(launcher.x)
-                    y: Math.round(launcher.y)
-                    width: Math.round(launcher.width)
-                    height: Math.round(launcher.height)
-                    topLeftRadius: launcher.corner
-                    topRightRadius: launcher.corner
-                }
-                Region {
-                    intersection: Intersection.Combine
-                    x: shell.railWidth
-                    y: controls.y
-                    width: Math.round(controls.width)
-                    height: controls.height
-                    topRightRadius: controls.radius
-                    bottomRightRadius: controls.radius
-                }
-                Region {
-                    intersection: Intersection.Combine
-                    x: shell.railWidth + Math.round(dashboard.x)
-                    width: dashboard.width
-                    height: dashboard.height
-                    bottomLeftRadius: dashboard.corner
-                    bottomRightRadius: dashboard.corner
-                }
+            mask: OverlayMask {
+                sidebar: rail
+                rightPanel: notices
+                leftPanel: controls
+                topPanel: dashboard
+                bottomPanel: launcher
             }
             Item {
                 anchors.fill: parent
@@ -91,10 +70,11 @@ ShellRoot {
                 }
                 Dashboard {
                     id: dashboard
-                    workspaces: spaces
+                    workspaces: desktops
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
             }
+            Notifications { id: notices; events: feed }
             QuickControls {
                 id: controls
                 railWidth: shell.railWidth
