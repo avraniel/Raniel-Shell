@@ -1,0 +1,13 @@
+.cache/
+build/
+*.log
+.DS_Store
+
+# Local reference recordings and release archives
+*.[mM][pP]4
+*.webm
+*.mkv
+*.mov
+*.avi
+*.m4v
+*.zip

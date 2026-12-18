@@ -1,0 +1,37 @@
+# Raniel Shell Roadmap
+
+## Phase 0 — isolated foundation (phase0.qml)
+- [x] Minimal Quickshell entrypoint and QML component layout
+- [x] Independent top-center island with elastic open/close motion
+- [x] Manual-only launch (no autostart)
+- [ ] Verify `qs -p` startup on actual KDE Plasma Wayland
+- [ ] Validate transparent/click-through region and per-screen behavior
+- [ ] Test coexistence with Raniel Island and reserve screen area carefully
+
+## Phase 1 — seamless top edge dashboard
+- [x] Replace floating expansion with integrated top-border silhouette
+- [x] Curved screen corner and panel geometry using Shapes
+- [ ] Unified panel outline and clipping; no opaque full-screen click capture
+- [x] Dashboard tabs: media / resources / workspaces / clock
+- [x] Animation configuration: reduced motion, durations, easing
+- [ ] Open/close stress test, multi-monitor and fractional scaling
+
+## Phase 2 — side panels
+- [x] Left quick controls with animated hover and reduced motion
+- [ ] Right notifications/OSD
+- [ ] Validate PipeWire audio and NetworkManager/Bluetooth controls on live hardware
+- [ ] KDE native notifications integration without duplicate popups
+
+## Phase 3 — bottom launcher and wallpaper
+- [x] KDE application search, launcher, favorites and recent app IDs
+- [ ] Clipboard with consent
+- [x] Local wallpaper browsing and explicit Plasma apply action
+- [ ] Palette transitions
+
+## Phase 4 — packaging and release
+- [ ] Config file, theme presets (Cyberpunk Red/Minimal Black/Glass)
+- [ ] Single-instance protection and safe KDE autostart opt-in
+- [ ] Disabling/uninstall path and smoke tests
+
+### Hard constraints
+Do not replace KWin or Plasma; do not touch the separate Raniel Island source. Preserve functional pointer input to the desktop and applications. Avoid dependencies on Hyprland-only IPC. All integrations must be testable on Plasma Wayland.

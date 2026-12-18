@@ -1,0 +1,39 @@
+import QtQuick
+import Quickshell.Io
+
+Item {
+    id: root
+    property int current: 0
+    property int count: 0
+    readonly property string label: current ? "Desktop " + current + " of " + count : "KWin unavailable"
+
+    function activate(number: int) {
+        if (number < 1 || number > count || change.running) return
+        change.command = ["qdbus6", "org.kde.KWin", "/KWin", "setCurrentDesktop", String(number)]
+        change.running = true
+    }
+    Process {
+        id: change
+        onExited: refresh.restart()
+    }
+    Timer {
+        id: refresh
+        interval: 3000
+        repeat: true
+        triggeredOnStart: true
+        running: true
+        onTriggered: if (!query.running) query.running = true
+    }
+    Process {
+        id: query
+        command: ["sh", "-c", "a=$(qdbus6 org.kde.KWin /KWin currentDesktop) && b=$(qdbus6 org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager.count) && echo \"$a $b\""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const pair = text.trim().split(" ").map(Number)
+                const valid = pair.length === 2 && pair[0] > 0 && pair[0] <= pair[1]
+                root.count = valid ? pair[1] : 0
+                root.current = valid ? pair[0] : 0
+            }
+        }
+    }
+}
