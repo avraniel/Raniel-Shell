@@ -7,6 +7,7 @@ import Quickshell.Services.SystemTray
 Item {
     id: root
     property bool trayEnabled: true
+    property bool compact: false
     implicitWidth: 42
     implicitHeight: trayEnabled ? Math.min(184, trayList.contentHeight) : 0
     clip: true
@@ -26,12 +27,12 @@ Item {
             id: entry
             required property var modelData
             width: trayList.width
-            height: 32
+            height: root.compact ? 27 : 32
 
             Rectangle {
                 anchors.centerIn: parent
-                width: 32
-                height: 32
+                width: root.compact ? 27 : 32
+                height: root.compact ? 27 : 32
                 radius: 11
                 color: pointer.containsMouse ? "#4b303a" : "#282129"
                 Behavior on color { ColorAnimation { duration: 130 } }
