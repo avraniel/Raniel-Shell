@@ -1,3 +1,4 @@
+//@ pragma UseQApplication
 pragma ComponentBehavior: Bound
 import QtQuick
 import "modules/core"
@@ -22,8 +23,38 @@ ShellRoot {
             stdout: SplitParser { onRead: line => Style.lockStatus = line }
         }
     }
+    property bool launcherShortcutPulse: false
+    property bool shortcutHelperRunning: true
+    property string shortcutStatus: "Starting…"
+    property string shortcutDetail: ""
+    Process {
+        running: shell.shortcutHelperRunning
+        command: ["python3", decodeURIComponent(Qt.resolvedUrl("modules/launcher/global_shortcut.py").toString().replace(/^file:\/\//, ""))]
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    const message = JSON.parse(line)
+                    if (message.status === "pressed") shell.launcherShortcutPulse = !shell.launcherShortcutPulse
+                    else if (message.status === "ready") {
+                        shell.shortcutStatus = "Ready"
+                        shell.shortcutDetail = ""
+                    }
+                    else if (message.status === "conflict") {
+                        shell.shortcutStatus = "KDE shortcut conflict"
+                        shell.shortcutDetail = message.detail || ("KDE binding data: " + JSON.stringify(message.current || []))
+                        console.warn("Ctrl+Meta+Space is already assigned in KDE; Raniel Shell left that binding unchanged.")
+                    } else if (message.status === "unavailable") {
+                        shell.shortcutStatus = "KDE shortcut service unavailable"
+                        shell.shortcutDetail = message.detail || "No D-Bus error details were returned."
+                        console.warn("Raniel Shell could not register its KDE global shortcut: " + message.detail)
+                    }
+                } catch (error) { console.warn("Invalid KGlobalAccel response: " + line) }
+            }
+        }
+        onExited: shell.shortcutHelperRunning = false
+    }
     Workspaces { id: desktops }
-    Events { id: feed; spaces: desktops }
+    Events { id: feed; spaces: desktops; serverMode: Quickshell.env("RANIEL_NOTIFICATIONS") !== "0" }
     Catalog { id: catalogModel }
     Variants {
         model: Quickshell.screens
@@ -52,16 +83,33 @@ ShellRoot {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "raniel-shell"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: launcher.expanded ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: launcher.expanded || powerDialog.expanded
+                ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             // KWin may shorten the exclusive sidebar for an existing top panel.
             // Draw the rail here so it always spans the full output.
+            property string trayTipText: ""
+            property real trayTipY: 0
+            property bool trayTipVisible: false
             Rectangle {
                 id: rail
                 width: shell.railWidth
                 height: parent.height
                 color: Style.surface
-                Sidebar { anchors.fill: parent; workspaces: desktops }
+                Sidebar {
+                    anchors.fill: parent
+                    workspaces: desktops
+                    onPowerRequested: powerDialog.expanded = true
+                    onLogoClicked: launcher.expanded = !launcher.expanded
+                    onDesktopHovered: (number, centerY) => pagerPopup.show(number, centerY)
+                    onDesktopHoverEnded: pagerPopup.leaveRail()
+                    onTrayHovered: (label, centerY) => {
+                        overlay.trayTipText = label
+                        overlay.trayTipY = centerY
+                        overlay.trayTipVisible = true
+                    }
+                    onTrayHoverEnded: overlay.trayTipVisible = false
+                }
             }
 
             // Decorative shoulders and the desktop border pass clicks through.
@@ -71,6 +119,8 @@ ShellRoot {
                 leftPanel: controls
                 topPanel: dashboard
                 bottomPanel: launcher
+                powerMenu: powerDialog
+                pagerPreview: pagerPopup
             }
             Item {
                 anchors.fill: parent
@@ -80,10 +130,20 @@ ShellRoot {
                     catalog: catalogModel
                     instant: dashboard.reducedMotion
                 }
+                Connections {
+                    target: shell
+                    enabled: overlay.modelData === Quickshell.screens[0]
+                    function onLauncherShortcutPulseChanged() { launcher.expanded = !launcher.expanded }
+                }
                 Dashboard {
                     id: dashboard
                     workspaces: desktops
+                    shortcutStatus: shell.shortcutStatus
+                    shortcutDetail: shell.shortcutDetail
                     anchors.horizontalCenter: parent.horizontalCenter
+                }
+                Osd {
+                    instant: dashboard.reducedMotion
                 }
             }
             Notifications {
@@ -93,10 +153,41 @@ ShellRoot {
             }
             QuickControls {
                 id: controls
-                events: feed
                 railWidth: shell.railWidth
+                events: feed
                 instant: dashboard.reducedMotion
             }
+            PagerPreview {
+                id: pagerPopup
+                railWidth: shell.railWidth
+                workspaces: desktops
+                instant: dashboard.reducedMotion
+            }
+            Rectangle {
+                z: 40
+                x: shell.railWidth + 8
+                y: Math.max(12, Math.min(overlay.height - height - 12, Math.round(overlay.trayTipY - height / 2)))
+                width: Math.min(240, trayTipLabel.implicitWidth + 22)
+                height: 30
+                radius: 10
+                color: Style.surface
+                border.width: 1
+                border.color: Style.edgeLine
+                opacity: overlay.trayTipVisible ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { enabled: !dashboard.reducedMotion; NumberAnimation { duration: Style.duration(Style.microMs) } }
+                Text {
+                    id: trayTipLabel
+                    anchors.centerIn: parent
+                    width: Math.min(218, implicitWidth)
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    text: overlay.trayTipText
+                    color: Style.text
+                    font { family: Style.fontFamily; pixelSize: Style.small; bold: true }
+                }
+            }
+            PowerMenu { id: powerDialog }
         }
     }
 }

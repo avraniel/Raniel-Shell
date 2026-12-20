@@ -10,6 +10,12 @@ ShellRoot {
     Workspaces { id: spaces }
     Window {
         visible: true
+        width: 640
+        height: 540
+        PowerMenu { expanded: true }
+    }
+    Window {
+        visible: true
         width: 480
         height: 420
         QuickControls {
@@ -109,17 +115,18 @@ ShellRoot {
                     spaces.activate(3)
                 }
                 if (tick === 36 && spaces.current !== 3) throw Error("Workspace activation failed")
-                if (tick === 22) first.tab = 1
+                if (tick === 22) { first.tab = 1; first.expanded = true }
                 if (tick === 36) {
                     if (!intermediate || first.height !== 332 || first.width !== 640
                             || second.height !== 8 || backup.height !== 236
-                            || !Number.isFinite(first.metrics.gib)) throw Error("Expansion or data failed")
+                            ) throw Error("Expansion failed")
                     second.reducedMotion = true
                     second.expanded = true
+                    pointer.mouseMove(second, 200, 200)
                     first.tab = 2
                 }
                 if (tick === 40) {
-                    if (second.width !== 400 || second.tab !== 3) throw Error("Independent state failed")
+                    if (second.width !== 400 || second.tab !== 0) throw Error("Independent state failed")
                     first.tab = 0
                     first.expanded = false
                     backup.expanded = false

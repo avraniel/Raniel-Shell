@@ -63,7 +63,7 @@ class Bridge:
                              None, Gio.DBusSignalFlags.NONE, self.changed)
         Gio.bus_watch_name_on_connection(bus, 'org.kde.KWin', Gio.BusNameWatcherFlags.NONE,
                                          self.desktops, lambda *_: emit(kind='fallback'))
-        if os.getenv('RANIEL_NOTIFICATIONS') != '0':
+        if os.getenv('RANIEL_NOTIFICATIONS') != '0' and '--no-notifications' not in sys.argv:
             self.info = Gio.DBusNodeInfo.new_for_xml(WATCHER)
             bus.register_object('/NotificationWatcher', self.info.interfaces[0], self.receive)
             Gio.bus_watch_name_on_connection(bus, SERVICE, Gio.BusNameWatcherFlags.NONE,

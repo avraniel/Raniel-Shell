@@ -21,9 +21,10 @@ quote_unit_arg() {
 case "${1:-}" in
     enable)
         qs_bin=$(command -v qs) || { echo "Quickshell 'qs' was not found in PATH" >&2; exit 1; }
-        if [[ ! -f "$install_root/current/shell.qml" ]]; then
-            "$repo_root/scripts/install.sh" install
-        fi
+        # Refresh the versioned installation on every explicit enable. A
+        # long-lived `current` symlink must not keep an older shell.qml after
+        # the user asks to enable the latest checkout.
+        "$repo_root/scripts/install.sh" install
         if [[ -e "$raniel_unit" ]] && ! grep -q '^# Managed by Raniel Shell scripts/autostart.sh$' "$raniel_unit"; then
             echo "Refusing to overwrite an existing unit: $raniel_unit" >&2
             exit 1
@@ -60,7 +61,8 @@ UNIT
             echo "Could not stop Dynamic Island; leaving it enabled." >&2
             exit 1
         fi
-        if ! systemctl --user enable --now raniel-shell.service; then
+        if ! systemctl --user enable raniel-shell.service ||
+            ! systemctl --user restart raniel-shell.service; then
             systemctl --user disable --now raniel-shell.service || true
             systemctl --user enable --now "$island_unit" || true
             echo "Raniel Shell did not start. Dynamic Island was restored." >&2

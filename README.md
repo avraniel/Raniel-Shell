@@ -7,7 +7,7 @@ An independent, optional **Quickshell/QML desktop enhancement for KDE Plasma Way
 Start in a KDE Plasma 6 Wayland session with Git installed. Run this as your desktop user. The package manager may request sudo and confirmation.
 
 ```bash
-git clone --branch feature/quick-controls https://github.com/avraniel/Raniel-Shell.git && cd Raniel-Shell && bash scripts/setup.sh install
+git clone --branch main https://github.com/avraniel/Raniel-Shell.git && cd Raniel-Shell && bash scripts/setup.sh install
 ```
 
 The installer detects Arch-based, Fedora and Debian/Ubuntu systems. Package availability depends on your release and repositories. It checks Quickshell imports, runs the project checks, saves a versioned copy and registers a KDE startup entry for the next login. It leaves Plasma panels and existing systemd services alone. If a conflicting service is detected, use `--no-autostart`. To start now, run the command printed by the installer.
@@ -32,7 +32,7 @@ Stop a running instance before updating, rolling back or uninstalling. Update us
 This development branch is for manual testing. [Validation and open issues](docs/VALIDATION.md) tracks the live KDE checks that still need to pass. Run just one entrypoint at a time.
 
 ```bash
-git clone --branch feature/quick-controls https://github.com/avraniel/Raniel-Shell.git
+git clone --branch main https://github.com/avraniel/Raniel-Shell.git
 cd Raniel-Shell
 qs -p "$PWD/shell.qml"
 ```
@@ -56,7 +56,7 @@ RANIEL_REDUCED_MOTION=1 qs -p "$PWD/shell.qml"
 | Variable | Choices |
 |---|---|
 | `RANIEL_MOTION` | `Fluid` (default), `Classic`, `Elastic`, `Minimal` |
-| `RANIEL_THEME` | `Cyberpunk Red` (default), `Minimal Black`, `Glass` |
+| `RANIEL_THEME` | `Cyberpunk Red` (default), `Minimal Black`, `Glass`, `Snow White` |
 | `RANIEL_REDUCED_MOTION` | `1` skips transitions and the live spectrum independently of the preset |
 | `RANIEL_NOTIFICATIONS` | `0` disables the passive Plasma subscription |
 
@@ -68,7 +68,7 @@ Plasma handles popups by default. When an application has an explicit `ShowPopup
 
 ## Bottom launcher
 
-Hover at the bottom center to reveal the launcher. Click the search field to type. Use Up/Down and Enter to launch an app, Tab to cycle categories, and Escape to close. Moving outside for 380 ms also closes it. A Plasma panel at the bottom may compete for the same edge.
+Hover at the bottom center to reveal the launcher. Click the search field to type. Use all arrow keys to move through app results, Enter to launch, Tab to cycle categories, and Escape to close. `Ctrl+Meta+Space` toggles the launcher through KDE KGlobalAccel with on-demand keyboard focus. The Settings tab reports whether KDE registered the shortcut or found a conflict. Raniel leaves other actions' bindings untouched. Moving outside for 380 ms also closes it. A Plasma panel at the bottom may compete for the same edge.
 
 Star an app to add it to Favorites. Recent contains the last ten distinct apps requested through this launcher. Both lists store only desktop IDs in `$XDG_CONFIG_HOME/raniel-shell/launcher.ini` (normally `~/.config/raniel-shell/launcher.ini`). Remove that file after stopping the shell to clear both lists.
 
@@ -92,13 +92,17 @@ Hover over the clock or status icons near the bottom left to reveal Quick contro
 
 ## Dashboard
 
-Move the pointer to the top-center strip (8 logical pixels high by default) to reveal the dashboard. Move outside it for 220 ms to close. Click the media card to open Media. The border and shoulders are decorative. The decorative frame passes clicks through outside interactive areas. The left sidebar reserves 52 logical pixels per output by default. Only the expanded launcher enables on-demand keyboard focus. A Plasma panel at the top may overlap it.
+Move the pointer to the top-center strip (8 logical pixels high by default) to reveal the dashboard. Move outside it for 220 ms to close. Click the media card to open Media. Dashboard, Media, Performance, Weather, Workspaces and Settings are separate views. The border and shoulders are decorative. The decorative frame passes clicks through outside interactive areas. The left sidebar reserves 52 logical pixels per output by default. The expanded launcher and power menu enable on-demand keyboard focus. A Plasma panel at the top may overlap it.
 
 - Click a numbered sidebar button to switch KWin desktops. The label updates every three seconds. The bottom shows local time, Wi-Fi radio state and power source. A dash means unavailable.
 - Media prefers a playing MPRIS player and shows album art, previous, play/pause and next controls. The 48-bar visualizer uses CAVA with the PulseAudio output monitor (including PipeWire-Pulse) while playing on the Media tab. Reduced motion disables the visualizer.
-- Performance uses Python 3 to sample CPU and RAM from /proc and CPU temperature from Linux thermal zones or hwmon. A dash indicates missing data.
+- Performance uses Python 3 to sample CPU, RAM and network throughput from procfs and optional GPU utilization from sysfs. GPU fields remain unavailable when the driver exports no sensor. Usage graphs update only while the dashboard is open on Dashboard or Performance.
 - Workspaces shows numbered KWin desktops. Click a tile to switch via qdbus6.
-- Dashboard displays local time, the current month, a mini-player and weather. Click the artwork to open Media. While Dashboard is open, curl requests current conditions from [Open-Meteo](https://open-meteo.com/) with fixed Boulogne-Billancourt coordinates. Change `city` and `coordinates` in `modules/dashboard/Services.qml` to select another location. All outputs share a 15-minute cache. Set `weatherEnabled` to false in Dashboard.qml to disable requests.
+- Dashboard displays local time, the current month, a mini-player, session/workspace information and compact system gauges. Weather shows current conditions, an 8-hour forecast and a 5-day outlook. While Dashboard or Weather is open, curl requests data from [Open-Meteo](https://open-meteo.com/) with fixed Boulogne-Billancourt coordinates. Change `city` and `coordinates` in `modules/dashboard/Services.qml` to select another location. All outputs share a 15-minute cache. Set `weatherEnabled` to false in Dashboard.qml to disable requests.
+
+## Power menu
+
+The power icon at the bottom of the left rail opens a centered menu on that output. Lock runs immediately; Suspend, Log out, Restart and Shut down ask for confirmation. These actions depend on KDE session D-Bus and systemd services. The offscreen smoke test does not execute or verify live power actions.
 
 ## Dependencies and installation
 

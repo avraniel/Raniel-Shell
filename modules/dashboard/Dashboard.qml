@@ -7,8 +7,8 @@ import "."
 Item {
     id: root
     property bool expanded: false
-    property int tab: 3
-    readonly property int pageIndex: tab === 4 ? 4 : (tab + 1) % 4
+    property int tab: 0
+    readonly property int pageIndex: tab
     
     property bool reducedMotion: Style.reduced
     Morph { id: morph; opened: root.expanded; revealMs: Style.expandMs; instant: root.reducedMotion }
@@ -19,10 +19,17 @@ Item {
     property date now: new Date()
     readonly property var player: Services.player
     readonly property var metrics: Services.metrics
+    property var cpuHistory: []
+    property var gpuHistory: []
+    property var ramHistory: []
+    property var downHistory: []
+    property var upHistory: []
     property bool weatherEnabled: true
     required property var workspaces
+    property string shortcutStatus: "Starting…"
+    property string shortcutDetail: ""
 
-    readonly property int pageHeight: [388, 332, 286, 472, Math.min(548, parent.height - 16)][tab]
+    readonly property int pageHeight: Math.min([472, 332, 324, 420, 592][tab], parent.height - 16)
     property real bodyHeight: pageHeight
     Behavior on bodyHeight {
         enabled: !root.reducedMotion
@@ -81,7 +88,7 @@ Item {
     }
 
     Timer {
-        running: root.expanded && root.tab === 3
+        running: root.expanded && (root.tab === 0 || root.tab === 3)
         triggeredOnStart: true
         repeat: true
         interval: 15000
@@ -90,7 +97,18 @@ Item {
     Demand {
         owner: Services
         service: "metricUsers"
-        active: root.expanded && root.tab === 1
+        active: root.expanded && (root.tab === 0 || root.tab === 2)
+    }
+    Timer {
+        running: root.expanded && root.tab === 2
+        repeat: true; interval: 1700
+        onTriggered: {
+            root.cpuHistory = root.cpuHistory.concat([root.metrics.cpu ?? 0]).slice(-48)
+            root.gpuHistory = root.gpuHistory.concat([root.metrics.gpu ?? 0]).slice(-48)
+            root.ramHistory = root.ramHistory.concat([root.metrics.ram ?? 0]).slice(-48)
+            root.downHistory = root.downHistory.concat([root.metrics.down ?? 0]).slice(-48)
+            root.upHistory = root.upHistory.concat([root.metrics.up ?? 0]).slice(-48)
+        }
     }
     MouseArea {
         anchors.fill: parent
@@ -114,12 +132,12 @@ Item {
                 width: parent.width
                 height: 74
                 Repeater {
-                    model: ["Dashboard", "Media", "Performance", "Workspaces", "Settings"]
+                    model: ["Dashboard", "Media", "Performance", "Weather", "Settings"]
                     Rectangle {
                         id: button
                         required property int index
                         required property string modelData
-                        readonly property int page: index === 4 ? 4 : (index + 3) % 4
+                        readonly property int page: index
                         width: parent.width / 5
                         height: 68
                         radius: 14
@@ -130,7 +148,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             width: parent.width - 4
                             fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
-                            text: ["◫", "♫", "◴", "▦", "⚙"][button.index] + "\n" + button.modelData
+                            text: ["◫", "♫", "◴", "☼", "⚙"][button.index] + "\n" + button.modelData
                             color: root.tab === button.page ? Style.accent : Style.muted
                             font.pixelSize: Style.body
                         }
@@ -175,87 +193,14 @@ Item {
                         enabled: !root.reducedMotion && root.expanded
                         NumberAnimation { duration: Style.duration(300); easing.type: Style.switchCurve }
                     }
-                    Item {
+                    DashboardOverview {
                         opacity: strip.fade(0)
-                        width: page.width
-                        height: page.height
-                        Weather {
-                            id: weather
-                            width: Math.round(parent.width * 0.35)
-                            height: 92
-                            active: root.weatherEnabled && root.expanded && root.tab === 3
-                        }
-                        Rectangle {
-                            x: weather.width + 10
-                            width: calendar.width - x
-                            height: weather.height
-                            radius: Style.radius; color: Style.card
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: 5
-                                Text {
-                                    font.family: Style.fontFamily
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: Qt.formatTime(root.now, "hh:mm")
-                                    font { pixelSize: 28; bold: true }
-                                    color: Style.text
-                                }
-                                Text {
-                                    font.family: Style.fontFamily
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: Qt.formatDate(root.now, "ddd, d MMM")
-                                    color: Style.accent
-                                }
-                            }
-                        }
-                        Rectangle {
-                            id: calendar
-                            width: Math.floor(parent.width * 0.68) - 6
-                            y: 102
-                            height: Math.max(0, parent.height - y)
-                            color: Style.card; radius: Style.radius
-                            Column {
-                                anchors.centerIn: parent
-                                width: parent.width - 18
-                                spacing: 12
-                                Text {
-                                    font.family: Style.fontFamily
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: Qt.formatDate(root.now, "MMMM yyyy")
-                                    font.bold: true
-                                    color: Style.text
-                                }
-                                Grid {
-                                    visible: root.tab === 3
-                                    width: parent.width
-                                    columns: 7
-                                    Repeater {
-                                        model: 49
-                                        Text {
-                                            font.family: Style.fontFamily
-                                            required property int index
-                                            readonly property int day: index - 6 - new Date(root.now.getFullYear(), root.now.getMonth(), 1).getDay()
-                                            width: parent.width / 7
-                                            height: 30
-                                            horizontalAlignment: Text.AlignHCenter
-                                            text: index < 7 ? "SMTWTFS"[index] : day > 0 && day <= new Date(root.now.getFullYear(), root.now.getMonth() + 1, 0).getDate() ? day : ""
-                                            color: day === root.now.getDate() || index < 7 ? Style.accent : Style.text
-                                            font.bold: day === root.now.getDate()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Player {
-                            x: calendar.width + 10
-                            width: parent.width - x
-                            height: parent.height
-                            player: root.player
-                            instant: root.reducedMotion
-                            active: root.tab === 3 && root.expanded
-                            compact: true
-                            TapHandler { onTapped: if (point.position.y < parent.height / 2) root.tab = 0 }
-                        }
+                        width: page.width; height: page.height
+                        now: root.now; metrics: root.metrics; player: root.player
+                        reducedMotion: root.reducedMotion
+                        active: root.expanded && root.tab === 0
+                        workspaces: root.workspaces
+                        onMediaRequested: root.tab = 1
                     }
                     Player {
                         opacity: strip.fade(1)
@@ -264,80 +209,76 @@ Item {
                         height: page.height
                         player: root.player
                         instant: root.reducedMotion
-                        active: root.tab === 0 && root.expanded
+                        active: root.tab === 1 && root.expanded
                     }
-                    Row {
+                    Column {
                         clip: true
                         visible: strip.x < -page.width && strip.x > -3 * page.width
                         opacity: strip.fade(2)
                         x: page.width * 2
                         width: page.width
                         height: page.height
-                        Gauge {
-                            width: page.width / 3; height: page.height
-                            title: "CPU"; value: root.metrics.cpu
-                            accent: Style.accent; instant: root.reducedMotion
+                        spacing: 10
+                        Row {
+                            width: parent.width; height: parent.height - 56; spacing: 10
+                            PerfCard {
+                                width: (parent.width - 20) / 3; height: parent.height
+                                title: "CPU"; subtitle: root.metrics.cpu_name || "Processor"
+                                value: root.metrics.cpu; accent: Style.accent
+                                stat1: "Temp"; value1: root.metrics.temp == null ? "—" : root.metrics.temp + "°C"
+                                stat2: "Cores"; value2: "CPU"; history: root.cpuHistory
+                            }
+                            PerfCard {
+                                width: (parent.width - 20) / 3; height: parent.height
+                                title: "GPU"; subtitle: root.metrics.gpu_name || "Graphics adapter"
+                                value: root.metrics.gpu; accent: Style.warm
+                                stat1: "Load"; value1: root.metrics.gpu == null ? "Unavailable" : root.metrics.gpu + "%"
+                                stat2: "Temperature"; value2: "Sensor dependent"; history: root.gpuHistory
+                            }
+                            PerfCard {
+                                width: (parent.width - 20) / 3; height: parent.height
+                                title: "RAM"; subtitle: (root.metrics.total_gib ?? "—") + " GiB total"
+                                value: root.metrics.ram; accent: Style.cool
+                                stat1: "In use"; value1: (root.metrics.gib ?? "—") + " GiB"
+                                stat2: "Free"; value2: (root.metrics.free_gib ?? "—") + " GiB"; history: root.ramHistory
+                            }
                         }
-                        Gauge {
-                            width: page.width / 3; height: page.height
-                            title: "CPU temp"; value: root.metrics.temp
-                            unit: "°C"; accent: Style.warm; instant: root.reducedMotion
-                        }
-                        Gauge {
-                            width: page.width / 3; height: page.height
-                            title: "RAM"; value: root.metrics.ram
-                            detail: root.metrics.gib != null ? root.metrics.gib + " GiB" : ""
-                            accent: Style.cool; instant: root.reducedMotion
-                        }
-                    }
-                    Item {
-                        opacity: strip.fade(3)
-                        x: page.width * 3
-                        width: page.width; height: page.height
-                        ListView {
-                            id: desktops
-                            anchors.centerIn: parent
-                            readonly property int tileWidth: Math.min(166, Math.floor((page.width - 30) / 4))
-                            width: Math.min(parent.width, Math.max(0, count * (tileWidth + spacing) - spacing))
-                            height: 108
-                            clip: true
-                            orientation: ListView.Horizontal
-                            spacing: Style.gap
-                            model: root.workspaces.count
-                            currentIndex: root.workspaces.current - 1
-                            delegate: Rectangle {
-                                id: tile
-                                required property int index
-                                readonly property bool selected: index + 1 === root.workspaces.current
-                                width: desktops.tileWidth
-                                height: 108
-                                radius: 16
-                                color: selected ? Style.selected : switcher.containsMouse ? Style.raised : Style.card
-                                Behavior on color { ColorAnimation { duration: Style.duration(Style.microMs) } }
-                                border.color: selected ? Style.accent : "#3e323d"
-                                Text {
-                                    font.family: Style.fontFamily
-                                    anchors.centerIn: parent
-                                    text: tile.index + 1
-                                    font { pixelSize: 28; bold: true }
-                                    color: tile.selected ? Style.accent : Style.text
+                        Rectangle {
+                            width: parent.width; height: 46; radius: Style.radius; color: Style.card
+                            Row {
+                                anchors.fill: parent; anchors.margins: 10; spacing: 12
+                                Text { text: "↓  " + (root.metrics.down ?? 0) + " B/s"; color: Style.text; font.pixelSize: Style.small; anchors.verticalCenter: parent.verticalCenter }
+                                Canvas {
+                                    id: downHistoryGraph
+                                    width: parent.width * 0.34; height: 24; anchors.verticalCenter: parent.verticalCenter
+                                    onPaint: draw(getContext("2d"), root.downHistory, Style.accent)
+                                    function draw(ctx, values, tint) {
+                                        ctx.clearRect(0,0,width,height); if (!values.length) return
+                                        ctx.beginPath(); values.forEach((v,i)=>{const x=i*width/Math.max(1,values.length-1),y=height-2-Math.min(1,v/1000000)*(height-4);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)})
+                                        ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.stroke()
+                                    }
+                                    Connections { target: root; function onDownHistoryChanged() { downHistoryGraph.requestPaint() } }
                                 }
-                                MouseArea {
-                                    id: switcher
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.workspaces.activate(tile.index + 1)
+                                Text { text: "↑  " + (root.metrics.up ?? 0) + " B/s"; color: Style.text; font.pixelSize: Style.small; anchors.verticalCenter: parent.verticalCenter }
+                                Canvas {
+                                    id: upHistoryGraph
+                                    width: parent.width * 0.34; height: 24; anchors.verticalCenter: parent.verticalCenter
+                                    onPaint: draw(getContext("2d"), root.upHistory, Style.warm)
+                                    function draw(ctx, values, tint) {
+                                        ctx.clearRect(0,0,width,height); if (!values.length) return
+                                        ctx.beginPath(); values.forEach((v,i)=>{const x=i*width/Math.max(1,values.length-1),y=height-2-Math.min(1,v/1000000)*(height-4);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)})
+                                        ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.stroke()
+                                    }
+                                    Connections { target: root; function onUpHistoryChanged() { upHistoryGraph.requestPaint() } }
                                 }
                             }
                         }
-                        Text {
-                            font.family: Style.fontFamily
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: root.workspaces.count ? desktops.y + desktops.height + 12 : parent.height / 2 - height / 2
-                            color: Style.muted; font.pixelSize: Style.body
-                            text: root.workspaces.label
-                        }
+                    }
+                    WeatherForecast {
+                        x: page.width * 3
+                        width: page.width
+                        height: page.height
+                        active: root.weatherEnabled && root.expanded && root.tab === 3
                     }
                     Preferences {
                         x: page.width * 4
@@ -346,6 +287,8 @@ Item {
                         opacity: strip.fade(4)
                         visible: strip.x < -page.width * 3
                         enabled: root.tab === 4
+                        shortcutStatus: root.shortcutStatus
+                        shortcutDetail: root.shortcutDetail
                     }
                 }
             }

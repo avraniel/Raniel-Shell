@@ -23,7 +23,7 @@ Rectangle {
         Text {
             font.family: Style.fontFamily
             width: parent.width; horizontalAlignment: Text.AlignHCenter
-            color: "#fff2f3"; font.pixelSize: 19; font.bold: true
+            color: Style.text; font.pixelSize: 19; font.bold: true
             fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
             text: weather.reading
         }

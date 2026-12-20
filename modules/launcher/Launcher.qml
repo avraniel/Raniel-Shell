@@ -362,11 +362,11 @@ Item {
                     if (!hover.hovered) { dismiss.stop(); typingGrace.restart() }
                     event.accepted = true
                     if (event.key === Qt.Key_Escape) root.close()
-                    else if (event.key === Qt.Key_Down || (root.wallpaper && event.key === Qt.Key_Right)) {
+                    else if (event.key === Qt.Key_Down || event.key === Qt.Key_Right) {
                         if (root.wallpaper) root.browse(root.selection + 1)
                         else root.choose(root.selection + 1)
                     }
-                    else if (event.key === Qt.Key_Up || (root.wallpaper && event.key === Qt.Key_Left)) {
+                    else if (event.key === Qt.Key_Up || event.key === Qt.Key_Left) {
                         if (root.wallpaper) root.browse(root.selection - 1)
                         else root.choose(root.selection - 1)
                     }

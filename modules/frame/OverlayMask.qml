@@ -8,8 +8,10 @@ Region {
     required property var leftPanel
     required property var topPanel
     required property var bottomPanel
+    property var powerMenu: null
+    property var pagerPreview: null
 
-    item: mask.sidebar
+    item: mask.powerMenu?.expanded ? mask.powerMenu : mask.sidebar
     Region {
         intersection: Intersection.Combine
         x: mask.rightPanel.x
@@ -44,5 +46,14 @@ Region {
         height: mask.topPanel.height
         bottomLeftRadius: mask.topPanel.corner
         bottomRightRadius: mask.topPanel.corner
+    }
+    Region {
+        intersection: Intersection.Combine
+        x: mask.sidebar.width
+        y: mask.pagerPreview ? Math.round(mask.pagerPreview.y) : 0
+        width: mask.pagerPreview ? Math.round(mask.pagerPreview.width) : 0
+        height: mask.pagerPreview ? Math.round(mask.pagerPreview.height) : 0
+        topRightRadius: mask.pagerPreview ? mask.pagerPreview.radius : 0
+        bottomRightRadius: mask.pagerPreview ? mask.pagerPreview.radius : 0
     }
 }

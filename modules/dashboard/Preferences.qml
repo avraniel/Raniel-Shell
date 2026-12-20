@@ -10,6 +10,8 @@ Flickable {
     contentHeight: layout.height
     boundsBehavior: Flickable.StopAtBounds
     readonly property bool narrow: width < 565
+    property string shortcutStatus: "Starting…"
+    property string shortcutDetail: ""
 
     Column {
         id: layout
@@ -26,18 +28,19 @@ Flickable {
                 width: parent.width - 116; height: parent.height
                 verticalAlignment: Text.AlignVCenter
                 font { family: Style.fontFamily; pixelSize: Style.small }
-                color: Style.muted
                 elide: Text.ElideRight
-                text: !Style.dynamicAccent ? "Appearance  ·  Changes save automatically"
-                    : Style.sampling ? "Sampling wallpaper…"
+                text: "Ctrl+Meta+Space  ·  " + prefs.shortcutStatus + "  ·  "
+                    + (!Style.dynamicAccent ? "Appearance changes save automatically"
+                    : Style.sampling ? "Sampling wallpaper accent…"
                     : Style.wallpaperColor ? "Wallpaper accent  ·  " + Style.wallpaperColor
-                    : "No accent available  ·  Try a local image"
+                    : "No wallpaper accent available")
+                color: prefs.shortcutStatus === "Ready" ? Style.muted : Style.accent
             }
             Rectangle {
                 objectName: "resetAppearance"
                 width: 86; height: 30; radius: 12
                 color: reset.containsMouse ? Style.raised : Style.card
-                Text { anchors.centerIn: parent; text: "Reset"; color: Style.accent; font.bold: true }
+                Text { anchors.centerIn: parent; text: "Reset"; color: Style.accent; font { family: Style.fontFamily; bold: true } }
                 MouseArea {
                     id: reset
                     anchors.fill: parent; hoverEnabled: true
@@ -46,12 +49,20 @@ Flickable {
                 }
             }
         }
+        Text {
+            width: parent.width - 20
+            visible: prefs.shortcutDetail.length > 0
+            text: "Shortcut detail: " + prefs.shortcutDetail
+            wrapMode: Text.Wrap
+            color: Style.muted
+            font { family: Style.fontFamily; pixelSize: Style.small }
+        }
         Grid {
             columns: prefs.narrow ? 1 : 2
             spacing: Style.gap
             Repeater {
                 model: [
-                    { key: "palette", title: "Theme", labels: ["Cyberpunk Red", "Minimal Black", "Glass"] },
+                    { key: "palette", title: "Theme", labels: ["Cyberpunk Red", "Minimal Black", "Glass", "Snow White"] },
                     { key: "preset", title: "Motion", labels: ["Classic", "Fluid", "Elastic", "Minimal"] },
                     { key: "speed", title: "Animation speed", labels: ["0.75×", "1×", "1.25×", "1.5×"], values: [75,100,125,150] },
                     { key: "reduce", title: "Reduced motion", labels: ["Off", "On"], values: [false,true] },
@@ -60,9 +71,10 @@ Flickable {
                     { key: "rail", title: "Sidebar width", labels: ["44 px","52 px","64 px"], values: [44,52,64] },
                     { key: "label", title: "Desktop label", labels: ["Hide","Show"], values: [false,true] },
                     { key: "timeoutMs", title: "Notification preview", labels: ["3 s","4.5 s","7 s","10 s"], values: [3000,4500,7000,10000] },
+                    { key: "dynamic", title: "Wallpaper accent", labels: ["Off","On"], values: [false,true] },
                     { key: "followLock", title: "Lock screen wallpaper", labels: ["Off","Follow desktop"], values: [false,true] },
                     { key: "stillLock", title: "Video wallpaper", labels: ["Live (muted)","Still frame"], values: [false,true] },
-                    { key: "dynamic", title: "Wallpaper accent", labels: ["Off","On"], values: [false,true] }
+                    { key: "intensity", title: "Tint intensity", labels: ["Subtle","Balanced","Vivid"], values: [0,1,2] }
                 ]
                 Rectangle {
                     id: group
@@ -71,7 +83,7 @@ Flickable {
                         palette: Style.theme, preset: Style.motion, speed: Style.speed,
                         reduce: Style.reduced, thickness: Style.border, rounding: Style.corner,
                         rail: Style.railWidth, label: Style.showLabel, timeoutMs: Style.previewMs,
-                        stillLock: Style.stillLock, followLock: Style.followLock, dynamic: Style.dynamicAccent
+                        stillLock: Style.stillLock, followLock: Style.followLock, dynamic: Style.dynamicAccent, intensity: Style.accentIntensity
                     })[modelData.key]
                     width: prefs.narrow ? prefs.width : Math.floor((prefs.width - Style.gap) / 2)
                     height: 70; radius: Math.min(Style.radius, 16)

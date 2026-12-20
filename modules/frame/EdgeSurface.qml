@@ -13,7 +13,8 @@ Item {
         anchors.fill: parent
         ShapePath {
             fillColor: Style.surface
-            strokeWidth: -1
+            strokeWidth: 1
+            strokeColor: Style.edgeLine
             startX: 0; startY: -surface.radius
             PathQuad { controlX: 0; controlY: 0; x: surface.radius; y: 0 }
             PathLine { x: surface.width - surface.radius; y: 0 }

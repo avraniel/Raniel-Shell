@@ -40,10 +40,19 @@ Do not replace KWin or Plasma; do not touch the separate Raniel Island source. P
 
 ## Fusion development branch
 
-- [x] Shared motion presets, independent reduced motion and three theme palettes
+- [x] Shared motion presets, independent reduced motion and four theme palettes
 - [x] Shared MPRIS, spectrum, metrics and weather state with demand tracking
 - [x] Animated right notification history and optional KWin event bridge
 - [x] Input geometry, service, launcher and frame interval fixtures
 - [x] Versioned manual installation and rollback
 - [ ] Complete [live Plasma acceptance](VALIDATION.md) before considering autostart
 - [ ] Investigate tail latency at high scale on GPU hardware and compact layouts on small displays
+
+## Dashboard and session controls
+- [x] Add a centered per-output power menu with confirmation for session-ending actions
+- [x] Add KDE KGlobalAccel Ctrl+Meta+Space launcher registration without taking another action's binding
+- [x] Separate Dashboard, Media, Performance, Weather, Workspaces and Settings pages
+- [x] Add Open-Meteo hourly/daily weather details and responsive forecast cards
+- [x] Add network throughput and optional GPU metrics with graceful missing-sensor behavior
+- [ ] Manually verify power actions and Ctrl+Meta+Space registration/conflict handling on Plasma Wayland
+- [ ] Compare dashboard, weather and performance layouts at fractional scale and on small displays
