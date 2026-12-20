@@ -20,6 +20,7 @@ Item {
         location: catalog.settingsFile
         property list<string> favorites: []
         property list<string> recent: []
+        property list<string> wallpaperFolders: []
     }
 
     function favorite(id: string) {
@@ -29,8 +30,19 @@ Item {
         app.execute()
         store.recent = [app.id, ...recent.filter(id => id !== app.id)].slice(0, 10)
     }
+    function addWallpaperFolder(folder: url) {
+        const path = decodeURIComponent(folder.toString().replace(/^file:\/\//, ""))
+        if (!path.startsWith("/")) return
+        if (!store.wallpaperFolders.includes(path))
+            store.wallpaperFolders = [...store.wallpaperFolders, path]
+        scan()
+    }
     function scan() {
-        if (!scanFiles.running) scanFiles.running = true
+        if (scanFiles.running) {
+            scanFiles.rescan = true
+            return
+        }
+        scanFiles.running = true
     }
     function setWallpaper(entry) {
         if (!entry) return
@@ -49,7 +61,14 @@ Item {
     }
     Process {
         id: scanFiles
-        command: ["python3", decodeURIComponent(Qt.resolvedUrl("wallpapers.py").toString().replace(/^file:\/\//, ""))]
+        property bool rescan: false
+        onExited: {
+            if (rescan) {
+                rescan = false
+                Qt.callLater(catalog.scan)
+            }
+        }
+        command: ["python3", decodeURIComponent(Qt.resolvedUrl("wallpapers.py").toString().replace(/^file:\/\//, "")), ...store.wallpaperFolders]
         stdout: StdioCollector {
             onStreamFinished: catalog.wallpapers = text.trim() ? JSON.parse(text) : []
         }

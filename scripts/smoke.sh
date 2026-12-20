@@ -46,6 +46,8 @@ cat > "$runtime/plasma-apply-wallpaperimage" <<'STUB'
 printf '%s\n' "$@" >> "$XDG_RUNTIME_DIR/applied"
 STUB
 chmod +x "$runtime/plasma-apply-wallpaperimage"
+mkdir -p "$runtime/extra images"
+cp "$XDG_DATA_HOME/wallpapers/sample.png" "$runtime/extra images/custom.png"
 export RANIEL_MOCK_WALLPAPER=1
 timeout 8 qs -p "$PWD/launcher-test.qml" 2>&1 | tee "$runtime/launcher"
 test "$(tail -n 1 "$runtime/applied")" = "$XDG_DATA_HOME/wallpapers/sample.png"

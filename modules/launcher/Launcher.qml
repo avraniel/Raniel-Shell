@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../core"
 import QtQuick.Shapes
+import QtQuick.Dialogs
 import Quickshell
 
 Item {
@@ -54,7 +55,17 @@ Item {
 
     // Give keyboard users time to continue typing after leaving the pointer target.
     Timer { id: typingGrace; interval: 1400; onTriggered: if (!hover.hovered) root.close() }
+    FolderDialog {
+        id: folderPicker
+        title: "Add wallpaper folder"
+        onAccepted: {
+            root.query = ""
+            root.catalog.addWallpaperFolder(selectedFolder)
+        }
+        onVisibleChanged: if (!visible && root.expanded) typingGrace.restart()
+    }
     function close() {
+        if (folderPicker.visible) return
         typingGrace.stop()
         wallpaperApply.stop()
         expanded = false
@@ -342,7 +353,7 @@ Item {
             }
             TextInput {
                 id: search
-                x: 16; width: parent.width - (root.wallpaper ? 224 : 72)
+                x: 16; width: parent.width - (root.wallpaper ? 320 : 72)
                 anchors.verticalCenter: parent.verticalCenter
                 color: Style.text; font.pixelSize: 15; clip: true; selectByMouse: true
                 Keys.priority: Keys.BeforeItem
@@ -364,6 +375,30 @@ Item {
                     }
                     else if (event.key === Qt.Key_Tab) root.mode = (root.mode + 1) % 4
                     else event.accepted = false
+                }
+            }
+            Rectangle {
+                visible: root.wallpaper
+                anchors.right: parent.right
+                anchors.rightMargin: 190
+                anchors.verticalCenter: parent.verticalCenter
+                width: 106; height: 32; radius: 10
+                color: folderHit.containsMouse ? Style.selected : Style.raised
+                Text {
+                    anchors.centerIn: parent
+                    font.family: Style.fontFamily
+                    font.pixelSize: 13
+                    color: Style.text
+                    text: "+ Add folder"
+                }
+                MouseArea {
+                    id: folderHit
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        wallpaperApply.stop()
+                        folderPicker.open()
+                    }
                 }
             }
             Text {

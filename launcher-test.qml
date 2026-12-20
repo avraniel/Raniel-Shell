@@ -27,7 +27,14 @@ ShellRoot {
             property int tick: 0
             onTriggered: {
                 tick++
+                const extra = Quickshell.env("XDG_RUNTIME_DIR") + "/extra images"
                 if (Quickshell.env("RANIEL_RESTORE_TEST") === "1") {
+                    if (Quickshell.env("RANIEL_MOCK_WALLPAPER") === "1") {
+                        if (tick === 1) model.scan()
+                        if (tick < 6) return
+                        if (!model.wallpapers.some(w => w.path === extra + "/custom.png"))
+                            throw Error("Wallpaper folder did not reload")
+                    }
                     if (model.favorites[0] !== "test.editor" || model.recent[0] !== "test.editor")
                         throw Error("Stored IDs did not reload")
                     console.log("Restored launcher")
@@ -59,8 +66,14 @@ ShellRoot {
                     pointer.mouseMove(menu, 500, 33)
                     pointer.mouseClick(menu, 500, 33)
                 }
+                if (tick === 17 && Quickshell.env("RANIEL_MOCK_WALLPAPER") === "1")
+                    model.addWallpaperFolder("file://" + encodeURI(extra))
                 if (tick === 22 && Quickshell.env("RANIEL_MOCK_WALLPAPER") === "1")
+                {
+                    if (!model.wallpapers.some(w => w.path === extra + "/custom.png"))
+                        throw Error("Added wallpaper missing")
                     menu.query = "sample"
+                }
                 if (tick === 23 && Quickshell.env("RANIEL_MOCK_WALLPAPER") === "1") {
                     pointer.mouseWheel(menu, 300, 120, 0, -30)
                     if (pointer.findChild(menu, "wallpaperGallery").targetIndex !== 0.25)

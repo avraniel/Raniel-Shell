@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 extensions = {'.png', '.jpg', '.jpeg', '.webp', '.avif'}
 
@@ -18,13 +19,13 @@ def item(path, name):
     return dict(name=name, path=str(path), preview=path.as_uri())
 
 
-def index():
+def index(extra_folders=()):
     try:
         pictures = Path(subprocess.check_output(['xdg-user-dir', 'PICTURES'], text=True).strip())
     except (OSError, subprocess.SubprocessError):
         pictures = Path.home() / 'Pictures'
     data = Path(os.getenv('XDG_DATA_HOME') or Path.home() / '.local/share')
-    for folder in dict.fromkeys([pictures / 'Wallpapers', data / 'wallpapers', Path('/usr/share/wallpapers')]):
+    for folder in dict.fromkeys([pictures / 'Wallpapers', data / 'wallpapers', Path('/usr/share/wallpapers'), *map(Path, extra_folders)]):
         for path in images(folder):
             yield item(path, path.stem)
         try:
@@ -42,4 +43,4 @@ def index():
 
 
 if __name__ == '__main__':
-    print(json.dumps(list(index())))
+    print(json.dumps(list(index(sys.argv[1:]))))
