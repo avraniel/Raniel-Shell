@@ -2,12 +2,37 @@
 
 An independent, optional **Quickshell/QML desktop enhancement for KDE Plasma Wayland**. Inspired by the visual interaction concepts of Caelestia Shell and bnsplits dotfiles; not a fork or a drop-in replacement for Plasma/KWin.
 
+## Install on another computer
+
+Start in a KDE Plasma 6 Wayland session with Git installed. Run this as your desktop user. The package manager may request sudo and confirmation.
+
+```bash
+git clone --branch feature/quick-controls https://github.com/avraniel/Raniel-Shell.git && cd Raniel-Shell && bash scripts/setup.sh install
+```
+
+The installer detects Arch-based, Fedora and Debian/Ubuntu systems. Package availability depends on your release and repositories. It checks Quickshell imports, runs the project checks, saves a versioned copy and registers a KDE startup entry for the next login. It leaves Plasma panels and existing systemd services alone. If a conflicting service is detected, use `--no-autostart`. To start now, run the command printed by the installer.
+
+Run these commands from the Git checkout as needed.
+
+| Task | Command |
+| --- | --- |
+| Preview package command | `bash scripts/setup.sh plan` |
+| Use dependencies you already installed | `bash scripts/setup.sh install --no-deps` |
+| Install without adding startup | `bash scripts/setup.sh install --no-autostart` |
+| Enable or disable next-login startup | `bash scripts/setup.sh enable` or `bash scripts/setup.sh disable` |
+| Update from the tracked branch | `bash scripts/setup.sh update` |
+| Save settings and startup files | `bash scripts/setup.sh backup` |
+| Swap current and previous releases | `bash scripts/setup.sh rollback` |
+| Remove startup and archive installed releases | `bash scripts/setup.sh uninstall` |
+
+Stop a running instance before updating, rolling back or uninstalling. Update uses a fast-forward Git pull and preserves whether setup created an autostart entry. Rollback swaps code only. Backups go under `$XDG_DATA_HOME/raniel-shell-backups` (normally `~/.local/share/raniel-shell-backups`). Uninstall keeps settings, system packages, lock wallpaper plugin and preview. To revert live wallpaper, select a Plasma image before uninstalling. Avoid combining this startup entry with the separate Dynamic Island systemd switch.
+
 ## Fusion preview
 
 This development branch is for manual testing. [Validation and open issues](docs/VALIDATION.md) tracks the live KDE checks that still need to pass. Run just one entrypoint at a time.
 
 ```bash
-git clone --branch feature/caelestia-fusion https://github.com/avraniel/Raniel-Shell.git
+git clone --branch feature/quick-controls https://github.com/avraniel/Raniel-Shell.git
 cd Raniel-Shell
 qs -p "$PWD/shell.qml"
 ```
