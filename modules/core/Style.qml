@@ -106,6 +106,8 @@ Singleton {
     property color ink: black ? "#111111" : "#281820"
     property color text: "#fff8fb"
     property color muted: black ? "#c6c6c6" : glass ? "#dfd9f5" : "#e2bfc9"
+    property color edgeLine: glass ? "#30ffffff" : "#1affffff"
+    property color accentGlow: Qt.rgba(accent.r, accent.g, accent.b, 0.24)
     property color warm: black ? "#bbbbbb" : "#ffba92"
     property color cool: black ? "#999999" : "#ec9abc"
     property color shadow: glass ? "#55000000" : "#32000000"

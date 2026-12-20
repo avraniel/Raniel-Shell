@@ -51,6 +51,8 @@ Wallpapers browses images directly inside your XDG Pictures/Wallpapers folder an
 
 ## Quick controls
 
+Select the current audio output to choose another connected device (requires `pactl`). DND suppresses Raniel notification previews while retaining history. Night toggles the KDE Night Light schedule. Brightness requires `brightnessctl` and a backlight device. Power profiles use `powerprofilesctl` or the system D-Bus service. The panel refreshes every five seconds while open.
+
 Hover over the clock or status icons near the bottom left to reveal Quick controls. Move outside the panel and trigger for 230 ms to close it. Drag the slider for default PipeWire output volume (0–100%) or click Mute. Wi-Fi and Bluetooth tiles toggle the system radios immediately, which can disconnect devices. Hovering alone changes no device settings. Unavailable services disable the corresponding controls. Requires Quickshell Networking, Bluetooth and PipeWire modules and Qt Quick Controls.
 
 ## Dashboard

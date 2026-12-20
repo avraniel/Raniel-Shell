@@ -77,6 +77,13 @@ ShellRoot {
                     pointer.mouseClick(quick, 80, 140)
                     pointer.mouseClick(quick, 220, 140)
                     pointer.mouseClick(quick, 260, 74)
+                    pointer.mouseClick(quick, 60, 200)
+                    if (!quick.dndActive) throw Error("DND toggle failed")
+                    quick.applyStatus(JSON.stringify({sinks: [{name:"a", label:"Speakers"}, {name:"b", label:"Headphones"}], defaultSink:"a"}))
+                    pointer.mouseClick(quick, 260, 200)
+                    if (!quick.choosingOutput) throw Error("Output picker failed")
+                    pointer.mouseClick(quick, 100, 30)
+                    if (quick.choosingOutput) throw Error("Output picker did not close")
                 }
                 if (tick === 17) {
                     if (!quick.expanded || !quick.audio.muted || !quick.adapter.enabled

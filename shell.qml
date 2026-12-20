@@ -82,6 +82,7 @@ ShellRoot {
             }
             QuickControls {
                 id: controls
+                events: feed
                 railWidth: shell.railWidth
                 instant: dashboard.reducedMotion
             }

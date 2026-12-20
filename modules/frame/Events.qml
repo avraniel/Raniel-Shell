@@ -6,6 +6,7 @@ Item {
     required property Workspaces spaces
     property bool listen: true
     property bool available: false
+    property bool dnd: false
     property var notices: []
     signal previewRequested()
     function accept(event) {
@@ -26,7 +27,7 @@ Item {
             if (available) {
                 const replacement = notices.some(n => n.number === event.number || n.number === event.previous)
                 notices = [event, ...notices.filter(n => n.number !== event.number && n.number !== event.previous)].slice(0, 20)
-                if (event.preview && !replacement) previewRequested()
+                if (event.preview && !replacement && !dnd) previewRequested()
             }
         }
     }
