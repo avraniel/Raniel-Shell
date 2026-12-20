@@ -21,6 +21,7 @@ Item {
     }
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
+        id: workspacePanel
         y: 50
         width: 38
         height: Math.max(0, Math.min(rail.height / 2 - 120, list.contentHeight + 12))
@@ -68,7 +69,40 @@ Item {
             }
         }
     }
+    CodexCard {
+        x: rail.width + 8
+        y: Math.max(8, Math.min(codex.y, rail.height - height - 8))
+        usage: codex.usage
+        expanded: codex.expanded
+    }
+    CodexStatus {
+        id: codex
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: workspacePanel.y + workspacePanel.height + 10
+        visible: y + height + 6 <= rail.height / 2 - (desktopTitle.visible ? desktopTitle.implicitWidth / 2 : 0)
+        onShowTip: label => preview.visible = true
+        onHideTip: preview.visible = false
+    }
+    Rectangle {
+        id: preview
+        visible: false
+        x: rail.width + 8
+        y: codex.y + 7
+        width: summary.implicitWidth + 22
+        height: 30
+        radius: 10
+        color: Style.surface
+        border.color: Style.edgeLine
+        Text {
+            id: summary
+            anchors.centerIn: parent
+            text: codex.tip
+            color: Style.text
+            font { family: Style.fontFamily; pixelSize: Style.small; bold: true }
+        }
+    }
     Text {
+        id: desktopTitle
         font.family: Style.fontFamily
         anchors.centerIn: parent
         rotation: 90
