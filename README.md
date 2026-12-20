@@ -49,6 +49,16 @@ Star an app to add it to Favorites. Recent contains the last ten distinct apps r
 
 Wallpapers browses images directly inside your XDG Pictures/Wallpapers folder and local and system wallpaper packages. Scroll the mouse wheel over the gallery or use Right/Down for next and Left/Up for previous. After about 80 ms without another scroll step, Raniel applies the highlighted wallpaper so the desktop follows the selection; the **Apply wallpaper** button applies it immediately. Fast scrolling is coalesced to the latest selection while Plasma finishes an apply. This runs `plasma-apply-wallpaperimage`, changes the Plasma session wallpaper and may affect multiple displays. Closing the shell leaves that choice in place. Use Plasma desktop settings to restore the previous image.
 
+## Lock screen wallpaper
+
+In Dashboard → Settings, enable **Lock screen wallpaper → Follow desktop**. While `shell.qml` runs, the next KDE lock screen follows Plasma screen 0. Raniel reads static Plasma images and local Skwd Paper assignments. Slideshows, network streams and animated scenes are unsupported.
+
+For a local video, **Live (muted)** loops it without audio. **Still frame** uses only its first frame. Both need FFmpeg to make a preview. Live mode installs the bundled Raniel Lock Video wallpaper in your user account with `kpackagetool6` and uses Qt Multimedia. If installation or playback fails, the preview is the fallback. If preview generation fails, the previous background stays in place. KDE handles unlocking.
+
+Off stops syncing and keeps the last background. To stop video playback, select Still frame before switching off or choose Image in Plasma Screen Locking settings. The plugin and last preview remain in your user data directory. Sync uses `kreadconfig6` and `kwriteconfig6`.
+
+Preview the detected image path with `python3 -B modules/core/lock_wallpaper.py`. Run `bash scripts/test-lock-wallpaper.sh` to test with temporary settings.
+
 ## Quick controls
 
 Select the current audio output to choose another connected device (requires `pactl`). DND suppresses Raniel notification previews while retaining history. Night toggles the KDE Night Light schedule. Brightness requires `brightnessctl` and a backlight device. Power profiles use `powerprofilesctl` or the system D-Bus service. The panel refreshes every five seconds while open.

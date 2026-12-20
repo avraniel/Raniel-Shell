@@ -3,6 +3,7 @@ import QtQuick
 import "modules/core"
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Io
 import "modules/dashboard"
 
 import "modules/frame"
@@ -11,6 +12,16 @@ import "modules/launcher"
 ShellRoot {
     id: shell
     readonly property int railWidth: Style.railWidth
+    Variants {
+        model: Style.followLock ? [Style.stillLock ? "static" : "auto"] : []
+        Process {
+            required property string modelData
+            running: true
+            command: ["python3", "-B", decodeURIComponent(Qt.resolvedUrl("modules/core/lock_wallpaper.py").toString().replace(/^file:\/\//, "")),
+                      "--watch", modelData, Quickshell.screens[0]?.name ?? ""]
+            stdout: SplitParser { onRead: line => Style.lockStatus = line }
+        }
+    }
     Workspaces { id: desktops }
     Events { id: feed; spaces: desktops }
     Catalog { id: catalogModel }

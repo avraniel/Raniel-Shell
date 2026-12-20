@@ -4,6 +4,7 @@ import "../core"
 
 Flickable {
     id: prefs
+    objectName: "appearanceScroll"
     clip: true
     contentWidth: width
     contentHeight: layout.height
@@ -59,6 +60,8 @@ Flickable {
                     { key: "rail", title: "Sidebar width", labels: ["44 px","52 px","64 px"], values: [44,52,64] },
                     { key: "label", title: "Desktop label", labels: ["Hide","Show"], values: [false,true] },
                     { key: "timeoutMs", title: "Notification preview", labels: ["3 s","4.5 s","7 s","10 s"], values: [3000,4500,7000,10000] },
+                    { key: "followLock", title: "Lock screen wallpaper", labels: ["Off","Follow desktop"], values: [false,true] },
+                    { key: "stillLock", title: "Video wallpaper", labels: ["Live (muted)","Still frame"], values: [false,true] },
                     { key: "dynamic", title: "Wallpaper accent", labels: ["Off","On"], values: [false,true] }
                 ]
                 Rectangle {
@@ -68,14 +71,15 @@ Flickable {
                         palette: Style.theme, preset: Style.motion, speed: Style.speed,
                         reduce: Style.reduced, thickness: Style.border, rounding: Style.corner,
                         rail: Style.railWidth, label: Style.showLabel, timeoutMs: Style.previewMs,
-                        dynamic: Style.dynamicAccent
+                        stillLock: Style.stillLock, followLock: Style.followLock, dynamic: Style.dynamicAccent
                     })[modelData.key]
                     width: prefs.narrow ? prefs.width : Math.floor((prefs.width - Style.gap) / 2)
                     height: 70; radius: Math.min(Style.radius, 16)
                     color: Style.card
                     Text {
                         x: 13; y: 8
-                        text: group.modelData.title; color: Style.muted
+                        text: group.modelData.key === "followLock" && Style.followLock && Style.lockStatus
+                            ? "Lock screen · " + Style.lockStatus : group.modelData.title; color: Style.muted
                         font { family: Style.fontFamily; pixelSize: Style.small; bold: true }
                     }
                     Row {

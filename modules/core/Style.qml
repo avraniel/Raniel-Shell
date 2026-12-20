@@ -18,6 +18,8 @@ Singleton {
         property int rail: 52
         property bool label: true
         property int timeoutMs: 4500
+        property bool followLock: false
+        property bool stillLock: false
         property bool dynamic: false
     }
 
@@ -29,6 +31,9 @@ Singleton {
     readonly property int railWidth: Math.max(44, Math.min(72, saved.rail))
     readonly property bool showLabel: saved.label
     readonly property int previewMs: Math.max(1500, Math.min(15000, saved.timeoutMs))
+    readonly property bool followLock: saved.followLock
+    readonly property bool stillLock: saved.stillLock
+    property string lockStatus: ""
     readonly property bool dynamicAccent: saved.dynamic
     property string wallpaperColor: ""
     property string wallpaperPath: ""
@@ -53,6 +58,8 @@ Singleton {
         saved.rail = 52
         saved.label = true
         saved.timeoutMs = 4500
+        saved.followLock = false
+        saved.stillLock = false
         saved.dynamic = false
         saved.sync()
     }

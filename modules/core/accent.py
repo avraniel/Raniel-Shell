@@ -5,7 +5,50 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-from PIL import Image
+
+
+
+def config_path():
+    config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return config / "plasma-org.kde.plasma.desktop-appletsrc"
+
+
+def resolve_image_path(raw_value):
+    value = raw_value.strip()
+    if not value:
+        return None
+    url = urlsplit(value)
+    if url.scheme == "file" and not url.netloc:
+        value = unquote(url.path)
+    path = Path(value)
+    if not path.is_absolute():
+        return None
+    if path.is_file():
+        return path
+    if path.is_dir():
+        images_dir = path / "contents" / "images"
+        if images_dir.is_dir():
+            choices = sorted(
+                p for p in images_dir.iterdir()
+                if p.suffix.lower() in IMAGE_EXTENSIONS and p.is_file()
+            )
+            if choices:
+                landscape = [
+                    p for p in choices
+                    if p.stem.split("x")[0].isdigit()
+                    and p.stem.split("x")[-1].isdigit()
+                    and int(p.stem.split("x")[0]) > int(p.stem.split("x")[-1])
+                ]
+                return (landscape or choices)[0]
+    return None
+
+
+def stat_sig(path):
+    try:
+        st = path.stat()
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
 
 
 def current_image():
@@ -26,6 +69,7 @@ def current_image():
 
 
 def accent(path):
+    from PIL import Image
     with Image.open(path) as source:
         source.thumbnail((96, 96))
         image = source.convert("RGB").quantize(colors=12).convert("RGB")
@@ -43,6 +87,7 @@ def accent(path):
 
 
 if __name__ == "__main__":
+    from PIL import Image
     try:
         path = Path(sys.argv[1]) if len(sys.argv) > 1 else current_image()
         if not path.is_file():
