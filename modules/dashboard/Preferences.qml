@@ -60,6 +60,18 @@ Flickable {
             color: Style.muted
             font { family: Style.fontFamily; pixelSize: Style.small }
         }
+        Text {
+            text: "QUICK CONTROLS · CUSTOMIZE WIDGETS"
+            color: Style.accent
+            font { family: Style.fontFamily; pixelSize: Style.small; bold: true }
+        }
+        Text {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: "Hide hardware you do not use. Wi-Fi starts hidden; enable it any time. Changes save automatically."
+            color: Style.muted
+            font { family: Style.fontFamily; pixelSize: Style.small }
+        }
         Grid {
             columns: prefs.narrow ? 1 : 2
             spacing: Style.gap
@@ -77,7 +89,14 @@ Flickable {
                     { key: "dynamic", title: "Wallpaper accent", labels: ["Off","On"], values: [false,true] },
                     { key: "followLock", title: "Lock screen wallpaper", labels: ["Off","Follow desktop"], values: [false,true] },
                     { key: "stillLock", title: "Video wallpaper", labels: ["Live (muted)","Still frame"], values: [false,true] },
-                    { key: "intensity", title: "Tint intensity", labels: ["Subtle","Balanced","Vivid"], values: [0,1,2] }
+                    { key: "intensity", title: "Tint intensity", labels: ["Subtle","Balanced","Vivid"], values: [0,1,2] },
+                    { key: "widgetWifi", title: "Wi-Fi widget", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetBluetooth", title: "Bluetooth widget", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetMic", title: "Microphone widget", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetBrightness", title: "Brightness widget", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetMedia", title: "Media widget", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetBattery", title: "Battery widget", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetAudioOutputs", title: "Audio outputs", labels: ["Hide","Show"], values: [false,true] }
                 ]
                 Rectangle {
                     id: group
@@ -86,7 +105,11 @@ Flickable {
                         palette: Style.theme, preset: Style.motion, speed: Style.speed,
                         reduce: Style.reduced, thickness: Style.border, rounding: Style.corner,
                         rail: Style.railWidth, label: Style.showLabel, timeoutMs: Style.previewMs,
-                        stillLock: Style.stillLock, followLock: Style.followLock, dynamic: Style.dynamicAccent, intensity: Style.accentIntensity
+                        stillLock: Style.stillLock, followLock: Style.followLock, dynamic: Style.dynamicAccent, intensity: Style.accentIntensity,
+                        widgetWifi: Style.showWifi, widgetBluetooth: Style.showBluetooth,
+                        widgetMic: Style.showMic, widgetBrightness: Style.showBrightness,
+                        widgetMedia: Style.showMedia, widgetBattery: Style.showBattery,
+                        widgetAudioOutputs: Style.showAudioOutputs
                     })[modelData.key]
                     width: prefs.narrow ? prefs.width : Math.floor((prefs.width - Style.gap) / 2)
                     height: 70; radius: Math.min(Style.radius, 16)
