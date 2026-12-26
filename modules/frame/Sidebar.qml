@@ -230,6 +230,7 @@ Item {
             font { pixelSize: Style.heading; bold: true }
         }
         StatusIcon {
+            visible: Style.showWifi
             available: Networking.backend !== NetworkBackendType.None
             iconName: Networking.wifiEnabled ? "network-wireless" : "network-wireless-offline"
             fallback: Networking.wifiEnabled ? "WiFi" : "Off"
