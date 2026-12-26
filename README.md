@@ -1,35 +1,83 @@
-# Raniel Shell
+<p align="center">
+  <img src="docs/raniel-shell-banner.jpg" alt="Raniel Shell — original black-and-crimson project artwork" width="100%">
+</p>
 
-An independent, optional **Quickshell/QML desktop enhancement for KDE Plasma Wayland**. Inspired by the visual interaction concepts of Caelestia Shell and bnsplits dotfiles; not a fork or a drop-in replacement for Plasma/KWin.
+<h1 align="center">Raniel Shell</h1>
 
-## Install on another computer
+<p align="center">
+  <strong>Make your Plasma desktop feel like your own.</strong>
+  <br>
+  An independent Quickshell / QML desktop enhancement for KDE Plasma Wayland.
+</p>
 
-Start in a KDE Plasma 6 Wayland session with Git installed. Run this as your desktop user. The package manager may request sudo and confirmation.
+<p align="center">
+  <a href="https://kde.org/plasma-desktop/"><img src="https://img.shields.io/badge/KDE%20Plasma-6-20242b?style=flat-square&logo=kde&logoColor=white" alt="KDE Plasma 6"></a>
+  <a href="https://quickshell.org/"><img src="https://img.shields.io/badge/Quickshell-QML-bf1735?style=flat-square&logo=qt&logoColor=white" alt="Quickshell / QML"></a>
+  <img src="https://img.shields.io/badge/Session-Wayland-20242b?style=flat-square" alt="Wayland session">
+  <img src="https://img.shields.io/badge/Status-Development%20preview-bf1735?style=flat-square" alt="Development preview">
+</p>
 
-```bash
-git clone --branch main https://github.com/avraniel/Raniel-Shell.git && cd Raniel-Shell && bash scripts/setup.sh install
-```
+<p align="center">
+  <a href="#preview">Preview</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#customization">Customization</a> ·
+  <a href="docs/USER-GUIDE.md">User guide</a> ·
+  <a href="docs/ROADMAP.md">Roadmap</a>
+</p>
 
-The installer detects Arch-based, Fedora and Debian/Ubuntu systems. Package availability depends on your release and repositories. It checks Quickshell imports, runs the project checks, saves a versioned copy and registers a KDE startup entry for the next login. It leaves Plasma panels and existing systemd services alone. If a conflicting service is detected, use `--no-autostart`. To start now, run the command printed by the installer.
+---
 
-Run these commands from the Git checkout as needed.
+Raniel Shell brings animated edge panels, media, system controls, a wallpaper browser and desktop information into one cohesive, customizable overlay — without replacing KDE Plasma or KWin. Built with QML and designed for a KDE Plasma 6 Wayland session.
 
-| Task | Command |
-| --- | --- |
-| Preview package command | `bash scripts/setup.sh plan` |
-| Use dependencies you already installed | `bash scripts/setup.sh install --no-deps` |
-| Install without adding startup | `bash scripts/setup.sh install --no-autostart` |
-| Enable or disable next-login startup | `bash scripts/setup.sh enable` or `bash scripts/setup.sh disable` |
-| Update from the tracked branch | `bash scripts/setup.sh update` |
-| Save settings and startup files | `bash scripts/setup.sh backup` |
-| Swap current and previous releases | `bash scripts/setup.sh rollback` |
-| Remove startup and archive installed releases | `bash scripts/setup.sh uninstall` |
+> **Development preview:** live Plasma, input handling, multi-monitor and hardware-specific checks remain in progress. Try it manually before enabling autostart.
 
-Stop a running instance before updating, rolling back or uninstalling. Update uses a fast-forward Git pull and preserves whether setup created an autostart entry. Rollback swaps code only. Backups go under `$XDG_DATA_HOME/raniel-shell-backups` (normally `~/.local/share/raniel-shell-backups`). Uninstall keeps settings, system packages, lock wallpaper plugin and preview. To revert live wallpaper, select a Plasma image before uninstalling. Avoid combining this startup entry with the separate Dynamic Island systemd switch.
+## Preview
 
-## Fusion preview
+<table>
+  <tr>
+    <td width="50%" align="center"><strong>Dashboard</strong></td>
+    <td width="50%" align="center"><strong>Media</strong></td>
+  </tr>
+  <tr>
+    <td><a href="docs/dashboard.png"><img src="docs/dashboard.png" width="100%" alt="Earlier dashboard preview showing local time, calendar, weather and player"></a></td>
+    <td><a href="docs/media.png"><img src="docs/media.png" width="100%" alt="Earlier media preview showing album artwork and spectrum visualization"></a></td>
+  </tr>
+  <tr>
+    <td>Clock, calendar, weather and playback at a glance.</td>
+    <td>Album art, playback controls and animated audio visualization.</td>
+  </tr>
+</table>
 
-This development branch is for manual testing. [Validation and open issues](docs/VALIDATION.md) tracks the live KDE checks that still need to pass. Run just one entrypoint at a time.
+*Existing development screenshots with simulated/sample data; they show an earlier UI revision, not the current live desktop. The top banner is original project artwork, not an application screenshot.*
+
+## Features
+
+| Desktop area | What it offers |
+| :--- | :--- |
+| **Top dashboard** | Dashboard, Media, Performance, Weather, Workspaces and Settings; revealed by hovering at the top center. |
+| **Left rail** | Virtual desktops, KDE running-app icons, window previews, session controls and local Codex quota indicators when available. |
+| **Bottom launcher** | Search, keyboard navigation, favorites, recent apps, wallpaper gallery and KDE global shortcut. |
+| **Quick controls** | PipeWire volume, audio output, Wi-Fi, Bluetooth, brightness, night light and power profiles, subject to available services. |
+| **Right drawer** | Passive Plasma notification summaries and optional previews without replacing the native notification service. |
+| **Appearance** | Four theme presets, optional wallpaper-derived accent, motion presets, reduced motion and persistent settings. |
+| **Lock screen** | Optional desktop wallpaper synchronization, including muted local video or a still frame where supported. |
+
+### Latest additions
+
+- Hover workspace and running-app entries for desktop/window previews using KDE task manager and PipeWire when available.
+- A running-app rail and Arco Raniel logo.
+- A local Codex usage card with refreshed quota indicators, based on recent local session metadata. No extra sign-in is required by the card; unavailable or expired data is omitted.
+
+These are features present in the current source, not a claim that every combination has completed live KDE validation.
+
+## Installation
+
+**Requirements:** KDE Plasma 6 on Wayland, a compatible Quickshell/Qt 6 build, Git and Python 3. Additional integrations need their corresponding KDE, audio and system services. See the [complete requirements](docs/USER-GUIDE.md#dependencies-and-installation).
+
+### Try it first
+
+Clone the project and run it from your desktop session. With dependencies installed, this is a manual foreground preview; stop it with Ctrl+C.
 
 ```bash
 git clone --branch main https://github.com/avraniel/Raniel-Shell.git
@@ -37,120 +85,67 @@ cd Raniel-Shell
 qs -p "$PWD/shell.qml"
 ```
 
-Stop with Ctrl+C.
+### Install on your desktop
 
-## Live settings
-
-Hover at the top center and open **Settings**. Theme, motion, speed, reduced motion, frame thickness, corner radius, sidebar width, desktop label and notification preview duration apply across all outputs. Changes save automatically to `$XDG_CONFIG_HOME/raniel-shell/appearance.ini` (normally `~/.config/raniel-shell/appearance.ini`). **Reset** restores appearance defaults without changing Plasma settings, wallpapers, favorites or launcher history.
-
-**Wallpaper accent** is optional and requires Python Pillow. When enabled it samples a small local copy of the first readable static Plasma wallpaper on startup and picks a new color after wallpaper changes made through Raniel. It never uploads the image. One accent is shared by all displays. Slideshows, third-party plugins and external wallpaper changes are not monitored. Use the launcher to select an image if detection fails. Clicking a thumbnail changes the desktop wallpaper, while enabling the accent alone does not.
-
-Environment variables override saved preferences at startup. Launch without them to use only your saved choices. For example:
+The setup script supports Arch-based, Fedora and Debian/Ubuntu systems where compatible packages are available. Run as your desktop user. The package manager may request sudo.
 
 ```bash
-RANIEL_MOTION=Elastic RANIEL_THEME=Glass qs -p "$PWD/shell.qml"
-RANIEL_MOTION=Minimal RANIEL_THEME="Minimal Black" qs -p "$PWD/shell.qml"
-RANIEL_REDUCED_MOTION=1 qs -p "$PWD/shell.qml"
+bash scripts/setup.sh plan
+bash scripts/setup.sh install --no-autostart
 ```
 
-| Variable | Choices |
-|---|---|
-| `RANIEL_MOTION` | `Fluid` (default), `Classic`, `Elastic`, `Minimal` |
-| `RANIEL_THEME` | `Cyberpunk Red` (default), `Minimal Black`, `Glass`, `Snow White` |
-| `RANIEL_REDUCED_MOTION` | `1` skips transitions and the live spectrum independently of the preset |
-| `RANIEL_NOTIFICATIONS` | `0` disables the passive Plasma subscription |
-
-Edit [Style.qml](modules/core/Style.qml) for durations in milliseconds, Qt easing curves, overshoot, palette, font, radii, spacing and border thickness. Classic keeps the earlier fixed-width dashboard and easing. Fluid opens from a narrower trigger. Elastic adds a bounded overshoot on opening. Minimal caps transition times at 115 ms before speed adjustment. Glass uses translucency without requesting compositor blur.
-
-## Right notifications
-
-Plasma handles popups by default. When an application has an explicit `ShowPopups=false` in your user plasmanotifyrc, Raniel can reveal its latest summary on the first Quickshell output for 4.5 seconds by default. Hover to keep the panel open and see its history, or use the right edge starting 58 logical pixels below the top. Set `RANIEL_AUTO_PREVIEW=0` for hover only. Updates to existing entries and notifications received when Plasma reports inhibition or the inhibition state is unknown do not trigger a reveal. With Python GObject bindings and a compatible Plasma notification service the panel retains up to 20 recent app names and summaries in memory. It starts empty, skips transient notices, and never claims the notification service. The source is matched by desktop-entry, KDE service or the Other Applications category. Missing or unreadable preferences leave popups to Plasma. Source identification and system-wide overrides can differ across Plasma versions. To let Raniel show a specific app, disable Show popups for that app in Plasma notification settings while leaving notifications enabled. Keep the KDE Notifications widget active, for example in an auto-hidden panel. Clear removes only the local list. Disabling the watcher or losing the service leaves the drawer unavailable. This is separate from Plasma’s own history.
-
-## Bottom launcher
-
-Hover at the bottom center to reveal the launcher. Click the search field to type. Use all arrow keys to move through app results, Enter to launch, Tab to cycle categories, and Escape to close. `Ctrl+Meta+Space` toggles the launcher through KDE KGlobalAccel with on-demand keyboard focus. The Settings tab reports whether KDE registered the shortcut or found a conflict. Raniel leaves other actions' bindings untouched. Moving outside for 380 ms also closes it. A Plasma panel at the bottom may compete for the same edge.
-
-Star an app to add it to Favorites. Recent contains the last ten distinct apps requested through this launcher. Both lists store only desktop IDs in `$XDG_CONFIG_HOME/raniel-shell/launcher.ini` (normally `~/.config/raniel-shell/launcher.ini`). Remove that file after stopping the shell to clear both lists.
-
-Wallpapers browses images directly inside your XDG Pictures/Wallpapers folder and local and system wallpaper packages. Choose **+ Add folder** to include images directly inside another folder. Raniel remembers added folders across restarts. Scroll the mouse wheel over the gallery or use Right/Down for next and Left/Up for previous. After about 80 ms without another scroll step, Raniel applies the highlighted wallpaper so the desktop follows the selection; the **Apply wallpaper** button applies it immediately. Fast scrolling is coalesced to the latest selection while Plasma finishes an apply. This runs `plasma-apply-wallpaperimage`, changes the Plasma session wallpaper and may affect multiple displays. Closing the shell leaves that choice in place. Use Plasma desktop settings to restore the previous image.
-
-## Lock screen wallpaper
-
-In Dashboard → Settings, enable **Lock screen wallpaper → Follow desktop**. While `shell.qml` runs, the next KDE lock screen follows Plasma screen 0. Raniel reads static Plasma images and local Skwd Paper assignments. Slideshows, network streams and animated scenes are unsupported.
-
-For a local video, **Live (muted)** loops it without audio. **Still frame** uses only its first frame. Both need FFmpeg to make a preview. Live mode installs the bundled Raniel Lock Video wallpaper in your user account with `kpackagetool6` and uses Qt Multimedia. If installation or playback fails, the preview is the fallback. If preview generation fails, the previous background stays in place. KDE handles unlocking.
-
-Off stops syncing and keeps the last background. To stop video playback, select Still frame before switching off or choose Image in Plasma Screen Locking settings. The plugin and last preview remain in your user data directory. Sync uses `kreadconfig6` and `kwriteconfig6`.
-
-Preview the detected image path with `python3 -B modules/core/lock_wallpaper.py`. Run `bash scripts/test-lock-wallpaper.sh` to test with temporary settings.
-
-## Quick controls
-
-Select the current audio output to choose another connected device (requires `pactl`). DND suppresses Raniel notification previews while retaining history. Night toggles the KDE Night Light schedule. Brightness requires `brightnessctl` and a backlight device. Power profiles use `powerprofilesctl` or the system D-Bus service. The panel refreshes every five seconds while open.
-
-Hover over the clock or status icons near the bottom left to reveal Quick controls. Move outside the panel and trigger for 230 ms to close it. Drag the slider for default PipeWire output volume (0–100%) or click Mute. Wi-Fi and Bluetooth tiles toggle the system radios immediately, which can disconnect devices. Hovering alone changes no device settings. Unavailable services disable the corresponding controls. Requires Quickshell Networking, Bluetooth and PipeWire modules and Qt Quick Controls.
-
-## Dashboard
-
-Move the pointer to the top-center strip (8 logical pixels high by default) to reveal the dashboard. Move outside it for 220 ms to close. Click the media card to open Media. Dashboard, Media, Performance, Weather, Workspaces and Settings are separate views. The border and shoulders are decorative. The decorative frame passes clicks through outside interactive areas. The left sidebar reserves 52 logical pixels per output by default. The expanded launcher and power menu enable on-demand keyboard focus. A Plasma panel at the top may overlap it.
-
-- Click a numbered sidebar button to switch KWin desktops. The label updates every three seconds. The bottom shows local time, Wi-Fi radio state and power source. A dash means unavailable.
-- Media prefers a playing MPRIS player and shows album art, previous, play/pause and next controls. The 48-bar visualizer uses CAVA with the PulseAudio output monitor (including PipeWire-Pulse) while playing on the Media tab. Reduced motion disables the visualizer.
-- Performance uses Python 3 to sample CPU, RAM and network throughput from procfs and optional GPU utilization from sysfs. GPU fields remain unavailable when the driver exports no sensor. Usage graphs update only while the dashboard is open on Dashboard or Performance.
-- Workspaces shows numbered KWin desktops. Click a tile to switch via qdbus6.
-- Dashboard displays local time, the current month, a mini-player, session/workspace information and compact system gauges. Weather shows current conditions, an 8-hour forecast and a 5-day outlook. While Dashboard or Weather is open, curl requests data from [Open-Meteo](https://open-meteo.com/) with fixed Boulogne-Billancourt coordinates. Change `city` and `coordinates` in `modules/dashboard/Services.qml` to select another location. All outputs share a 15-minute cache. Set `weatherEnabled` to false in Dashboard.qml to disable requests.
-
-## Power menu
-
-The power icon at the bottom of the left rail opens a centered menu on that output. Lock runs immediately; Suspend, Log out, Restart and Shut down ask for confirmation. These actions depend on KDE session D-Bus and systemd services. The offscreen smoke test does not execute or verify live power actions.
-
-## Dependencies and installation
-
-Use Plasma 6 Wayland and Quickshell with a matching Qt build, Qt Quick Shapes, Layouts, Controls, Qt Core and the Quickshell Wayland, Networking, Bluetooth, UPower, MPRIS, PipeWire and IO modules. Tests use QtTest and Qt 6 qmllint. Python 3 supplies the metrics and gallery readers. Python GObject bindings enable KWin signals and KDE notification watching. qdbus6 supplies workspace switching and the polling fallback. Weather uses curl. Playback visualization uses CAVA and PulseAudio or PipeWire-Pulse. Applying an image requires plasma-apply-wallpaperimage.
-
-Manual testing from the checkout requires no installer. To keep versioned user copies, stop the running instance, then run:
+Use the command printed by the installer to start the installed copy. Enable next-login KDE startup only after live testing:
 
 ```bash
-scripts/install.sh
-qs -p "${XDG_DATA_HOME:-$HOME/.local/share}/raniel-shell/current/shell.qml"
+bash scripts/setup.sh enable
 ```
 
-Each install creates a new release under the user data directory. After two or more installs, stop the shell and run `scripts/install.sh rollback` to swap current and previous. Restart with the same qs command. For the first install, stop it and start the [pre-Fusion revision](https://github.com/avraniel/Raniel-Shell/tree/803df414455f3ca2125825e7473863422d74f382) from a separate checkout if needed. To uninstall, stop the shell and remove only its `raniel-shell` data directory. Keep the launcher settings file if you want to retain pins.
+| Maintenance | Command |
+| :--- | :--- |
+| Install with dependencies already installed | `bash scripts/setup.sh install --no-deps --no-autostart` |
+| Update | `bash scripts/setup.sh update` |
+| Back up settings | `bash scripts/setup.sh backup` |
+| Roll back to previous release | `bash scripts/setup.sh rollback` |
+| Disable startup | `bash scripts/setup.sh disable` |
+| Uninstall | `bash scripts/setup.sh uninstall` |
 
-After manually confirming the shell works on your Plasma session, `scripts/autostart.sh enable` installs the current release and switches the `graphical-session.target` user service from `dynamic-island.service` to `raniel-shell.service`. It leaves Dynamic Island's service and files in place. Run `scripts/autostart.sh rollback` to stop Raniel Shell and re-enable Dynamic Island. The older `scripts/install.sh rollback` swaps between Raniel Shell releases and does not change autostart.
+Stop a running instance before updating, rolling back or uninstalling. Read the [installation and rollback notes](docs/USER-GUIDE.md#install-on-another-computer) before making changes.
 
-## Earlier dashboard previews
+## Customization
 
-![Dashboard with sample data](docs/dashboard.png)
-![Media with simulated playback](docs/media.png)
+Hover at the top center and open **Settings** to choose your appearance and motion.
 
-## Rollback and validation
+| Theme | Character |
+| :--- | :--- |
+| **Cyberpunk Red** | Signature dark palette with red accents (default). |
+| **Minimal Black** | Restrained, dark presentation. |
+| **Glass** | Translucent appearance without requesting compositor blur. |
+| **Snow White** | Light appearance. |
 
-Stop the foreground instance with Ctrl+C. Run `qs -p "$PWD/controls.qml"` for the working Quick Controls version without the launcher. Run `qs -p "$PWD/dashboard.qml"` for the previous dashboard and sidebar without quick controls. Run `qs -p "$PWD/classic.qml"` for the original frame and sidebar with the previous dashboard. Use `qs -p "$PWD/hover.qml"` to restore the tested hover dashboard without the frame and sidebar, `qs -p "$PWD/preview.qml"` for the previous click-to-open dashboard or `qs -p "$PWD/phase0.qml"` for the floating prototype. Stop it the same way to return to plain Plasma.
+Motion choices: **Fluid** (default), **Classic**, **Elastic** and **Minimal**. Reduced motion is independent of the selected preset.
 
-Run `scripts/check.sh` for structure and qmllint. Run `scripts/smoke.sh` and `QT_SCALE_FACTOR=1.25 scripts/smoke.sh` for offscreen component tests with Quickshell 0.3.2. These use QtTest pointer events, simulated audio and radio devices, weather, CAVA and qdbus6 responses and regular windows and cannot verify compositor behavior.
+Set your preferences once; appearance is saved in `$XDG_CONFIG_HOME/raniel-shell/appearance.ini` (normally `~/.config/raniel-shell/appearance.ini`). The full [live settings guide](docs/USER-GUIDE.md#live-settings) describes overrides, wallpaper accents and reset behavior.
 
-Before enabling autostart, test each desktop entrypoint separately on Plasma Wayland with matching Quickshell and Qt builds. The autostart switch is opt-in and has a rollback command.
+## Project documentation
 
-1. Place an application beneath the overlay. Verify clicks and scrolling outside the panel, including transparent lower corners and the top strip. Check while collapsed, expanded and reversing.
-2. Open one output independently, then both. Check centering at different scales, hotplug an external display and verify the remaining overlay still responds.
-3. Switch all tabs, change virtual desktops and test playback. Stop the shell and verify Plasma input and panel geometry return to normal.
+| Resource | Purpose |
+| :--- | :--- |
+| [User guide](docs/USER-GUIDE.md) | Detailed installation, settings, launcher, lock screen, notifications and troubleshooting/rollback notes. |
+| [Validation](docs/VALIDATION.md) | Recorded offscreen checks, their limits and the live KDE acceptance checklist. |
+| [Roadmap](docs/ROADMAP.md) | Milestones, in-progress work and compatibility constraints. |
+| [Style.qml](modules/core/Style.qml) | Shared palettes, radii, motion and typography. |
+| [Report an issue](https://github.com/avraniel/Raniel-Shell/issues) | Feedback and reproducible bug reports. |
 
-## Architecture
+### Development checks
 
-- `shell.qml` - one transparent overlay per screen, input masking
-- `modules/island/Island.qml` - isolated animation prototype
-- `docs/ROADMAP.md` - milestones and technical acceptance criteria
-- `scripts/check.sh` - structure checks (not a runtime verification)
+```bash
+bash scripts/check.sh
+bash scripts/smoke.sh
+QT_SCALE_FACTOR=1.25 bash scripts/smoke.sh
+```
 
-## Safety
+Offscreen tests do not establish live compositor compatibility. Keep Plasma panels, KWin and your existing Raniel Island installation intact; run only one overlay at a time until interactions are verified.
 
-This does **not** disable Plasma panels, alter KWin, or change Raniel Island. The shell does not install or enable a systemd user service by default. The opt-in autostart script switches away from Dynamic Island and includes a rollback command. Run only one shell overlay at first while testing.
+## Credits
 
-## References and credit
-
-The implementation draws on these references.
-- https://github.com/caelestia-dots/shell
-- https://github.com/bnsplits/dotfiles
-
-Fusion uses original QML. The reference video and third-party assets are excluded. Check upstream licenses before reusing or distributing their code or visual assets.
+Developed by [avraniel](https://github.com/avraniel). Inspired by the visual interaction concepts of [Caelestia Shell](https://github.com/caelestia-dots/shell) and [bnsplits dotfiles](https://github.com/bnsplits/dotfiles). Raniel Shell is an independent implementation, not a fork or a drop-in replacement for Plasma/KWin. Check upstream licenses before reusing or distributing third-party code or assets.
