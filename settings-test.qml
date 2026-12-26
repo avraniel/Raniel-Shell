@@ -23,6 +23,9 @@ ShellRoot {
             function click(name: string) {
                 const button = pointer.findChild(panel, name)
                 if (!button || !button.visible) throw Error("Missing " + name)
+                const view = pointer.findChild(panel, "appearanceScroll")
+                const pos = button.mapToItem(view.contentItem, 0, 0)
+                view.contentY = Math.max(0, Math.min(pos.y - 20, view.contentHeight - view.height))
                 pointer.mouseClick(button, button.width / 2, button.height / 2)
             }
             onTriggered: {
@@ -56,9 +59,16 @@ ShellRoot {
                         click("intensity-2")
                         click("followLock-1")
                         click("stillLock-1")
+                        if (Style.showWifi) throw Error("Wi-Fi must start hidden")
+                        click("widgetWifi-1")
+                        for (const key of ["Bluetooth", "Mic", "Brightness", "Media", "Battery", "AudioOutputs"])
+                            click("widget" + key + "-0")
                     }
                 }
                 if (tick === 17) {
+                    if (!Style.showWifi || Style.showBluetooth || Style.showMic || Style.showBrightness
+                        || Style.showMedia || Style.showBattery || Style.showAudioOutputs)
+                        throw Error("Widget persistence failed")
                     if (!Style.glass || !Style.elastic || Style.speed !== 150 || Style.border !== 12
                         || Style.corner !== 12 || Style.railWidth !== 64 || Style.showLabel || !Style.reduced
                         || !Style.followLock || !Style.stillLock || Style.previewMs !== 7000 || !Style.dynamicAccent || Style.accentIntensity !== 2 || !Style.wallpaperColor)
@@ -66,7 +76,7 @@ ShellRoot {
                     if (restore) click("resetAppearance")
                 }
                 if (tick === 19) {
-                    if (restore && (Style.followLock || Style.stillLock || Style.theme !== "Cyberpunk Red" || Style.motion !== "Fluid" ||
+                    if (restore && (Style.showWifi || !Style.showAudioOutputs || Style.followLock || Style.stillLock || Style.theme !== "Cyberpunk Red" || Style.motion !== "Fluid" ||
                             !Style.dynamicAccent || Style.accentIntensity !== 1 || Style.reduced || Style.border !== 8 || Style.railWidth !== 52))
                         throw Error("Reset failed")
                     console.log("Settings passed", restore)
