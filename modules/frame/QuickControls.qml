@@ -17,7 +17,7 @@ Item {
     property var events: null
     Morph { id: morph; opened: root.expanded; instant: root.instant; revealMs: Style.sidebarMs; classicMs: 300 }
     property bool expanded: false
-    readonly property int panelWidth: Math.min(322, parent.width - railWidth - 16)
+    readonly property int panelWidth: Math.min(368, parent.width - railWidth - 16)
     readonly property int radius: Math.min(Style.corner, Math.floor(width / 2))
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
@@ -37,6 +37,7 @@ Item {
     property var nightLight: null
     property string powerProfile: ""
     property var sinks: []
+    readonly property var featuredSinks: sinks.slice(0, 3)
     property bool choosingOutput: false
     property string defaultSink: ""
     property string sinkLabel: ""
@@ -190,7 +191,7 @@ Item {
                     font { family: Style.fontFamily; pixelSize: Style.heading; bold: true }
                 }
                 Rectangle {
-                    visible: root.batteryText.length > 0
+                    visible: Style.showBattery && root.batteryText.length > 0
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: batLabel.implicitWidth + 14
@@ -246,11 +247,14 @@ Item {
 
             Item { width: 1; height: 2 }
 
-            // Wi-Fi + Bluetooth row (y: 108..174)
+            // Optional network cards.
             Row {
+                visible: Style.showWifi || Style.showBluetooth
                 width: parent.width
                 spacing: Style.gap
                 Tile {
+                    visible: Style.showWifi
+                    width: Style.showBluetooth ? (parent.width - Style.gap) / 2 : parent.width
                     label: "Wi-Fi"
                     status: !enabled ? "Unavailable"
                         : !active ? "Off"
@@ -260,6 +264,8 @@ Item {
                     onChosen: root.network.wifiEnabled = !root.network.wifiEnabled
                 }
                 Tile {
+                    visible: Style.showBluetooth
+                    width: Style.showWifi ? (parent.width - Style.gap) / 2 : parent.width
                     label: "Bluetooth"
                     enabled: !!root.adapter
                     active: !!root.adapter?.enabled
@@ -295,6 +301,7 @@ Item {
 
             // Mic mute + input slider
             Row {
+                visible: Style.showMic
                 width: parent.width
                 height: 30
                 spacing: 8
@@ -329,7 +336,7 @@ Item {
 
             // Brightness slider (auto-hidden when no backlight device exists)
             Row {
-                visible: root.hasBrightness
+                visible: Style.showBrightness && root.hasBrightness
                 width: parent.width
                 height: 30
                 spacing: 8
@@ -389,7 +396,7 @@ Item {
 
             // Mini Now Playing strip
             Rectangle {
-                visible: !!root.player
+                visible: Style.showMedia && !!root.player
                 width: parent.width
                 height: 46
                 radius: 13
