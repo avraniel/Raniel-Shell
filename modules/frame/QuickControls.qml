@@ -273,6 +273,66 @@ Item {
                 }
             }
 
+            // Three instantly accessible outputs; use the existing full picker for more.
+            Column {
+                visible: Style.showAudioOutputs && root.sinks.length > 0
+                width: parent.width
+                spacing: 5
+                Text {
+                    text: "AUDIO OUTPUTS · " + root.sinks.length + " available"
+                    color: Style.muted
+                    font { family: Style.fontFamily; pixelSize: 11; bold: true }
+                }
+                Repeater {
+                    model: root.featuredSinks
+                    Rectangle {
+                        id: outputCard
+                        required property var modelData
+                        required property int index
+                        readonly property bool selected: modelData.name === root.defaultSink
+                        width: parent.width
+                        height: 38
+                        radius: 11
+                        color: selected ? Style.selected : Style.card
+                        border.width: 1
+                        border.color: selected ? Style.accent : Style.edgeLine
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: outputCard.selected ? "◉" : "○"
+                            color: outputCard.selected ? Style.accent : Style.muted
+                            font.pixelSize: 17
+                        }
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 38
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: outputCard.modelData.label
+                            color: Style.text
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                            font { family: Style.fontFamily; pixelSize: Style.small; bold: outputCard.selected }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: !actionProc.running && !outputCard.selected
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: root.runAction(["sink", outputCard.modelData.name])
+                        }
+                    }
+                }
+                Chip {
+                    width: parent.width
+                    visible: root.sinks.length > 3
+                    label: "Show all audio devices"
+                    active: false
+                    onChosen: root.choosingOutput = true
+                }
+            }
+
             // DND + Night Light + Audio Output switcher
             Row {
                 width: parent.width
@@ -292,7 +352,7 @@ Item {
                 }
                 Chip {
                     width: (parent.width - 12) / 3
-                    label: root.sinks.length > 1 ? (root.sinkLabel || "Output") : (root.sinkLabel || "Audio")
+                    label: "All outputs"
                     enabled: root.sinks.length > 1 && !actionProc.running
                     active: false
                     onChosen: root.choosingOutput = true
