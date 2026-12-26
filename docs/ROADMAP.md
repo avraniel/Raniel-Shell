@@ -1,12 +1,12 @@
 # Raniel Shell Roadmap
 
-## Productivity Hub · feature branch review
+## Productivity Hub
 
 - [x] Phase 1 — shared top-right panel, motion, note and task editing, atomic local storage
 - [x] Phase 2 — category and text filters, priorities, schedule fields, daily progress and dashboard settings
 - [x] Phase 3 — offline Markdown subset, note conversion, reminder deduplication, JSON import, export and backups
 - [ ] Complete [physical Plasma validation](USER-GUIDE.md#verification) for focus, click-through, mixed-DPI displays, shortcuts and notifications
-- [ ] Obtain review approval before merging into main
+- [x] Obtain review approval before merging into main
 
 ## Phase 0 — isolated foundation (phase0.qml)
 - [x] Minimal Quickshell entrypoint and QML component layout

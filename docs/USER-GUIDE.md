@@ -6,7 +6,7 @@ An independent, optional **Quickshell/QML desktop enhancement for KDE Plasma Way
 
 ## Productivity Hub
 
-On the review branch, run `qs -p "$PWD/shell.qml"` from the checkout after stopping any existing shell instance. The hub needs no account. A fresh library is empty.
+For a manual preview, run `qs -p "$PWD/shell.qml"` from the checkout after stopping any existing shell instance. The hub needs no account. A fresh library is empty.
 
 ### Open and control the panel
 

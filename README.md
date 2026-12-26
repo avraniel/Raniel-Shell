@@ -64,11 +64,11 @@ Raniel Shell brings animated edge panels, media, system controls, a wallpaper br
 | **Appearance** | Four theme presets, optional wallpaper-derived accent, motion presets, reduced motion and persistent settings. |
 | **Lock screen** | Optional desktop wallpaper synchronization, including muted local video or a still frame where supported. |
 
-### Productivity Hub preview
+### Productivity Hub
 
 Hover the top-right edge to open **Notes** and **Tasks**. Pin the panel to keep it open or press Escape to close. Configure activation, width, reminders, backups and an optional KDE shortcut under **Dashboard → Settings → Productivity Hub**.
 
-This preview lives on `feature/productivity-hub`. The installation instructions below target the stable branch. To review the feature, use `git switch feature/productivity-hub` in a checkout with the branch fetched, stop the existing shell, and run `qs -p "$PWD/shell.qml"`. See the [user guide](docs/USER-GUIDE.md#productivity-hub) for local storage, recovery and testing.
+The hub is included in `main`. See the [user guide](docs/USER-GUIDE.md#productivity-hub) for local storage, recovery and testing.
 
 ### Latest additions
 
