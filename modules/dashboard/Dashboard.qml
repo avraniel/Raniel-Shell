@@ -26,6 +26,7 @@ Item {
     property var upHistory: []
     property bool weatherEnabled: true
     required property var workspaces
+    property var productivity: null
     property string shortcutStatus: "Starting…"
     property string shortcutDetail: ""
 
@@ -51,7 +52,7 @@ Item {
     Timer {
         id: closeDelay
         interval: 220
-        onTriggered: root.expanded = false
+        onTriggered: if (!hubPrefs.dialogOpen) root.expanded = false
     }
 
     // One contour spans the output. The top closure sits outside the surface.
@@ -281,12 +282,14 @@ Item {
                         active: root.weatherEnabled && root.expanded && root.tab === 3
                     }
                     Preferences {
+                        id: hubPrefs
                         x: page.width * 4
                         width: page.width
                         height: page.height
                         opacity: strip.fade(4)
                         visible: strip.x < -page.width * 3
                         enabled: root.tab === 4
+                        productivity: root.productivity
                         shortcutStatus: root.shortcutStatus
                         shortcutDetail: root.shortcutDetail
                     }

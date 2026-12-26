@@ -8,6 +8,7 @@ Region {
     required property var leftPanel
     required property var topPanel
     required property var bottomPanel
+    property var hubPanel: null
     property var powerMenu: null
     property var pagerPreview: null
 
@@ -16,7 +17,7 @@ Region {
         intersection: Intersection.Combine
         x: mask.rightPanel.x
         y: mask.rightPanel.y
-        width: mask.rightPanel.width
+        width: mask.rightPanel.visible ? mask.rightPanel.width : 0
         height: Math.round(mask.rightPanel.height)
         topLeftRadius: mask.rightPanel.radius
         bottomLeftRadius: mask.rightPanel.radius
@@ -42,7 +43,7 @@ Region {
     Region {
         intersection: Intersection.Combine
         x: mask.sidebar.width + Math.round(mask.topPanel.x)
-        width: mask.topPanel.width
+        width: mask.topPanel.visible ? mask.topPanel.width : 0
         height: mask.topPanel.height
         bottomLeftRadius: mask.topPanel.corner
         bottomRightRadius: mask.topPanel.corner
@@ -55,5 +56,12 @@ Region {
         height: mask.pagerPreview ? Math.round(mask.pagerPreview.height) : 0
         topRightRadius: mask.pagerPreview ? mask.pagerPreview.radius : 0
         bottomRightRadius: mask.pagerPreview ? mask.pagerPreview.radius : 0
+    }
+    Region {
+        intersection: Intersection.Combine
+        x: mask.hubPanel ? Math.round(mask.hubPanel.x) : 0
+        width: mask.hubPanel ? Math.round(mask.hubPanel.width) : 0
+        height: mask.hubPanel ? Math.round(mask.hubPanel.height) : 0
+        bottomLeftRadius: mask.hubPanel?.radius ?? 0
     }
 }

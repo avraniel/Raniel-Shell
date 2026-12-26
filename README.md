@@ -55,6 +55,7 @@ Raniel Shell brings animated edge panels, media, system controls, a wallpaper br
 
 | Desktop area | What it offers |
 | :--- | :--- |
+| **Top-right Productivity Hub** | Offline notes, Markdown preview, categorized tasks, daily progress, reminders and JSON backups. |
 | **Top dashboard** | Dashboard, Media, Performance, Weather, Workspaces and Settings; revealed by hovering at the top center. |
 | **Left rail** | Virtual desktops, KDE running-app icons, window previews, session controls and local Codex quota indicators when available. |
 | **Bottom launcher** | Search, keyboard navigation, favorites, recent apps, wallpaper gallery and KDE global shortcut. |
@@ -62,6 +63,12 @@ Raniel Shell brings animated edge panels, media, system controls, a wallpaper br
 | **Right drawer** | Passive Plasma notification summaries and optional previews without replacing the native notification service. |
 | **Appearance** | Four theme presets, optional wallpaper-derived accent, motion presets, reduced motion and persistent settings. |
 | **Lock screen** | Optional desktop wallpaper synchronization, including muted local video or a still frame where supported. |
+
+### Productivity Hub preview
+
+Hover the top-right edge to open **Notes** and **Tasks**. Pin the panel to keep it open or press Escape to close. Configure activation, width, reminders, backups and an optional KDE shortcut under **Dashboard → Settings → Productivity Hub**.
+
+This preview lives on `feature/productivity-hub`. The installation instructions below target the stable branch. To review the feature, use `git switch feature/productivity-hub` in a checkout with the branch fetched, stop the existing shell, and run `qs -p "$PWD/shell.qml"`. See the [user guide](docs/USER-GUIDE.md#productivity-hub) for local storage, recovery and testing.
 
 ### Latest additions
 

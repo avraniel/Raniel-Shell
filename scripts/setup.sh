@@ -36,16 +36,16 @@ dependencies() {
     case $family in
         arch)
             command=(pacman -S --needed)
-            packages=(qt6-declarative qt6-tools qt6-multimedia qt6-multimedia-ffmpeg python python-pillow python-gobject curl cava libpulse brightnessctl ffmpeg kpackage)
+            packages=(qt6-declarative qt6-tools qt6-multimedia qt6-multimedia-ffmpeg python python-pillow python-gobject curl cava libnotify libpulse brightnessctl ffmpeg kpackage)
             ;;
         fedora)
             command=(dnf install)
-            packages=(qt6-qtdeclarative-devel qt6-qttools qt6-qtmultimedia python3 python3-pillow python3-gobject curl cava pulseaudio-utils brightnessctl kf6-kpackage)
+            packages=(qt6-qtdeclarative-devel qt6-qttools qt6-qtmultimedia python3 python3-pillow python3-gobject curl cava libnotify pulseaudio-utils brightnessctl kf6-kpackage)
             command -v ffmpeg >/dev/null || packages+=(ffmpeg-free)
             ;;
         debian)
             command=(apt-get install)
-            packages=(qt6-declarative-dev-tools qt6-tools-dev-tools qml6-module-qtmultimedia qml6-module-qttest qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-shapes python3 python3-pil python3-gi curl cava pulseaudio-utils brightnessctl ffmpeg)
+            packages=(qt6-declarative-dev-tools qt6-tools-dev-tools qml6-module-qtquick-dialogs qml6-module-qtmultimedia qml6-module-qttest qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-shapes python3 python3-pil python3-gi curl cava libnotify-bin pulseaudio-utils brightnessctl ffmpeg)
             ;;
     esac
     if ! command -v qs >/dev/null; then

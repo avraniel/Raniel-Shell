@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "../core"
+import "../productivity"
 
 Flickable {
     id: prefs
@@ -10,6 +11,8 @@ Flickable {
     contentHeight: layout.height
     boundsBehavior: Flickable.StopAtBounds
     readonly property bool narrow: width < 565
+    property var productivity: null
+    readonly property bool dialogOpen: (hubSettings.item as HubSettings)?.dialogOpen ?? false
     property string shortcutStatus: "Starting…"
     property string shortcutDetail: ""
 
@@ -130,6 +133,12 @@ Flickable {
                     }
                 }
             }
+        }
+        Loader {
+            id: hubSettings
+            width: parent.width
+            active: !!prefs.productivity
+            sourceComponent: HubSettings { store: prefs.productivity }
         }
     }
 }

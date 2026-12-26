@@ -27,9 +27,11 @@ ShellRoot {
         QuickControls { id: leftPanel; railWidth: rail.width }
         TestCase { id: pointer; when: false }
         Notifications { id: rightPanel; events: feed; previewMs: 480 }
+        Item { id: hubRegion; x: screenWindow.width - width; width: 96; height: 6; property int radius: 3 }
         property OverlayMask input: OverlayMask {
             id: regionsModel
             sidebar: rail
+            hubPanel: hubRegion
             topPanel: screenWindow.topItem
             bottomPanel: bottom
             rightPanel: screenWindow.rightItem
@@ -47,7 +49,8 @@ ShellRoot {
                 if (frameTime > 0) screenWindow.frames.push(frameTime * 1000)
                 const r = regionsModel.regions
                 if (r[0].width !== rightPanel.width || r[1].height !== bottom.height ||
-                    r[2].width !== leftPanel.width || r[3].height !== topPanel.height)
+                    r[2].width !== leftPanel.width || r[3].height !== topPanel.height ||
+                    r[5].x !== hubRegion.x || r[5].width !== hubRegion.width || r[5].height !== hubRegion.height)
                     throw Error("Input geometry drift")
             }
         }

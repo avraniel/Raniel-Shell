@@ -8,10 +8,13 @@ import Quickshell.Io
 import "modules/dashboard"
 
 import "modules/frame"
+import "modules/productivity"
 import "modules/launcher"
 
 ShellRoot {
     id: shell
+    readonly property alias hubModel: productivity
+    HubStore { id: productivity }
     readonly property int railWidth: Style.railWidth
     Variants {
         model: Style.followLock ? [Style.stillLock ? "static" : "auto"] : []
@@ -83,7 +86,8 @@ ShellRoot {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "raniel-shell"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: launcher.expanded || powerDialog.expanded
+            WlrLayershell.keyboardFocus: hub.opened && !hub.pinned ? WlrKeyboardFocus.Exclusive
+                : hub.opened || launcher.expanded || powerDialog.expanded
                 ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             // KWin may shorten the exclusive sidebar for an existing top panel.
@@ -116,6 +120,7 @@ ShellRoot {
 
             // Decorative shoulders and the desktop border pass clicks through.
             mask: OverlayMask {
+                hubPanel: hub
                 sidebar: rail
                 rightPanel: notices
                 leftPanel: controls
@@ -129,16 +134,23 @@ ShellRoot {
                 anchors.leftMargin: shell.railWidth
                 Launcher {
                     id: launcher
+                    onExpandedChanged: if (expanded && hub.opened) hub.close()
                     catalog: catalogModel
                     instant: dashboard.reducedMotion
                 }
                 Connections {
                     target: shell
                     enabled: overlay.modelData === Quickshell.screens[0]
-                    function onLauncherShortcutPulseChanged() { launcher.expanded = !launcher.expanded }
+                    function onLauncherShortcutPulseChanged() {
+                        if (hub.opened) hub.close()
+                        launcher.expanded = !launcher.expanded
+                    }
                 }
                 Dashboard {
                     id: dashboard
+                    productivity: shell.hubModel
+                    visible: !hub.occupied
+                    enabled: !hub.occupied
                     workspaces: desktops
                     shortcutStatus: shell.shortcutStatus
                     shortcutDetail: shell.shortcutDetail
@@ -148,10 +160,27 @@ ShellRoot {
                     instant: dashboard.reducedMotion
                 }
             }
+            Hub {
+                id: hub
+                store: productivity
+                enabled: !powerDialog.expanded
+                onOpenedChanged: if (opened) {
+                    dashboard.expanded = false
+                    notices.expanded = false
+                    launcher.close()
+                }
+                Connections {
+                    target: productivity
+                    enabled: overlay.modelData === Quickshell.screens[0]
+                    function onToggle() { if (hub.enabled) hub.toggle() }
+                }
+            }
             Notifications {
                 id: notices
+                visible: !hub.occupied
+                enabled: !hub.occupied
                 events: feed
-                previewEnabled: overlay.modelData === Quickshell.screens[0]
+                previewEnabled: !hub.occupied && overlay.modelData === Quickshell.screens[0]
             }
             QuickControls {
                 id: controls

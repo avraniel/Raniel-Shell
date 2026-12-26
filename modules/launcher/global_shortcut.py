@@ -59,6 +59,12 @@ def owns_requested_key(sequences):
 
 
 def main():
+    global COMPONENT, ACTION, ACTION_ID
+    hub = sys.argv[1:] == ["--hub"]
+    if hub:
+        COMPONENT = "raniel-productivity"
+        ACTION = "toggle-productivity-hub"
+        ACTION_ID = [COMPONENT, ACTION, "Raniel Productivity", "Toggle Productivity Hub"]
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     keys = [([KEY],)]
     # Register first so KGlobalAccel loads this action's persisted keys before
@@ -68,7 +74,12 @@ def main():
     # as occupied. Recognize our own saved binding before checking for others.
     current = call(bus, 'shortcutKeys', GLib.Variant('(as)', (ACTION_ID,)),
                    GLib.VariantType.new('(a(ai))')).get_child_value(0).unpack()
-    if owns_requested_key(current):
+    if hub:
+        # Activate only KDE's user-assigned keys. Never set a default or force a chord.
+        call(bus, 'setShortcutKeys',
+             GLib.Variant('(asa(ai)u)', (ACTION_ID, current, SET_PRESENT)),
+             GLib.VariantType.new('(a(ai))'))
+    elif owns_requested_key(current):
         # Ensure the persisted action is marked present so KGlobalAccel actually
         # activates and grabs the binding on subsequent startups.
         active = call(bus, 'setShortcutKeys',

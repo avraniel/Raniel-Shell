@@ -4,6 +4,51 @@
 
 An independent, optional **Quickshell/QML desktop enhancement for KDE Plasma Wayland**. Inspired by the visual interaction concepts of Caelestia Shell and bnsplits dotfiles; not a fork or a drop-in replacement for Plasma/KWin.
 
+## Productivity Hub
+
+On the review branch, run `qs -p "$PWD/shell.qml"` from the checkout after stopping any existing shell instance. The hub needs no account. A fresh library is empty.
+
+### Open and control the panel
+
+Move the pointer to the very top-right edge. The compact trigger shows Notes, Tasks and the pending count. Hover briefly or click to open. **Pin** keeps the panel visible when you leave. **Esc** saves editing changes and closes it, including when pinned. The dashboard and notification drawer yield this corner while the hub is open. Close it to use those panels again.
+
+Open **Dashboard → Settings → Productivity Hub**. Toggle the hub, switch between hover and click, cycle 360, 384 and 400 px widths, hide the counter or disable reminders. The panel shrinks on narrow screens and follows the shell palette, motion preset and reduced-motion setting.
+
+**Shortcut** is off by default. Turn it on and choose **Configure in KDE**. In KDE Shortcuts, search for **Toggle Productivity Hub** under **Raniel Productivity**, assign a free key combination and apply. The shell requests no default binding. The shortcut targets the first screen. To release a custom binding, clear it in KDE.
+
+### Notes
+
+Choose **+ New note** and type a title or a multiline body. Changes save after a short pause and when leaving the editor. Pin a note to sort it first. Search matches titles and bodies. Filter by Personal, Work, Church or Projects. **Preview** renders a local Markdown subset with headings, emphasis, bold, inline code and bullet lists. Raw HTML and remote images stay inert.
+
+**Create task from note** copies the title, category and body to a new task and keeps the original note. Select a row to edit it. **Delete** requires confirmation.
+
+### Tasks
+
+Type in **Quick task** and press Enter, or choose **+ Task** with the field empty to open the full editor. Select High, Medium or Low. Enter an optional due date as `YYYY-MM-DD` and an independent reminder as `YYYY-MM-DD HH:MM` in 24-hour local time. Clear a field to remove it. Invalid schedule edits keep the previous valid schedule. **Done** in the editor closes it. **Done** on a task row completes the task.
+
+- **Today** includes overdue work. New tasks created here default to today.
+- **Upcoming** lists future due dates. **All** includes all pending tasks, including undated work.
+- **Completed** lets you restore a task. Progress counts tasks finished today against that count plus unfinished tasks due today or earlier.
+
+Reminders require a running shell and `notify-send`. The shared scheduler checks every 15 seconds and catches up on missed times at startup. Tasks due in the same check share a generic desktop alert to keep private text out of notifications. A saved marker prevents repeated alerts across screens and restarts. A failed notification after the marker is saved is not retried automatically. Change the reminder time to schedule it again.
+
+### Files, backups and recovery
+
+The shared library is `$XDG_DATA_HOME/raniel-shell/productivity/hub.json`, normally `~/.local/share/raniel-shell/productivity/hub.json`. Preferences are in `$XDG_CONFIG_HOME/raniel-shell/productivity.ini`. Releases and code rollbacks leave the library in place. Local JSON is private to your user by default and unencrypted. Keep exported copies in a private folder. Only one running shell can write the library.
+
+In Productivity Hub settings, **Backup** creates a timestamped sibling of the library. **Export JSON** saves a copy at a local path you select. **Import JSON** validates a version 1 library of up to 16 MiB, backs up the current library and replaces it. Choose a backup there to restore it. If startup reports a locked or invalid library, stop other shell copies first. For damaged data, stop the shell, keep a copy of the damaged file and restore a known-good backup as `hub.json` before restarting.
+
+### Verification
+
+Run `bash scripts/test-productivity.sh` and `python3 -B scripts/test-productivity.py`. The isolated UI harness exercises two panel instances sharing one store, input and restart at 125% scaling with normal and reduced motion. The helper tests cover invalid imports, interrupted writes, private permissions and backup restoration.
+
+On a physical Plasma 6 Wayland session, verify the following before promoting the branch.
+
+1. Open a text editor, hover the corner, type into a note, press Esc and check where subsequent keystrokes land. Pin the panel and switch applications.
+2. Check that clicks outside the rounded corner pass through and the dashboard and notifications remain accessible after closing. Test mixed-DPI displays and unplug a screen during editing.
+3. Assign an unused KDE shortcut, verify the launcher binding stays intact, and test the native import and export dialogs.
+4. Schedule a reminder, watch for one Plasma notification across displays, then restart and verify it stays dismissed. Check Do Not Disturb separately.
+
 ## Install on another computer
 
 Start in a KDE Plasma 6 Wayland session with Git installed. Run this as your desktop user. The package manager may request sudo and confirmation.
