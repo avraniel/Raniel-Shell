@@ -36,11 +36,14 @@ ShellRoot {
                     check(narrow.anchors.rightMargin === 38, "Narrow output inset")
                     check(narrow.fullWidth <= 480 - 38 - narrow.leftClearance, "Narrow output width clamp")
                     check(second.x + second.width === second.parent.width - 72, "Collapsed hub geometry")
+                    check(second.revealAmount === 0 && second.width > 0 && second.height > 0, "Invisible idle trigger must remain interactive")
+                    check(!pointer.findChild(second, "hubSurface").visible && !pointer.findChild(second, "hubPeek").visible, "Idle hub must not paint a marker")
                     check(first.fullWidth <= first.parent.width - first.anchors.rightMargin - first.leftClearance, "Custom inset width clamp")
                     pointer.mouseMove(first, first.width - 4, 2)
                 }
                 if (tick === 7) {
                     check(first.opened && first.width >= 360, "Hover failed")
+                    check(first.revealAmount >= 0.99 && pointer.findChild(first, "hubSurface").visible, "Hover reveals the panel surface")
                     pointer.mouseClick(pointer.findChild(first,"hubCreate"))
                     check(first.editing, "Create failed")
                     pointer.keyClick(Qt.Key_A); pointer.keyClick(Qt.Key_L); pointer.keyClick(Qt.Key_P)
@@ -80,6 +83,7 @@ ShellRoot {
                 }
                 if (tick === 16) {
                     check(!second.opened, "Click mode opened on hover")
+                    check(second.revealAmount >= 0.99 && pointer.findChild(second, "hubPeek").visible, "Click mode hover reveals the label")
                     pointer.mouseClick(second,second.width-3,3)
                 }
                 if (tick === 20) {

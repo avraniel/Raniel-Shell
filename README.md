@@ -66,7 +66,7 @@ Raniel Shell brings animated edge panels, media, system controls, a wallpaper br
 
 ### Productivity Hub
 
-Hover the top edge just left of the right-hand notification area to open **Notes** and **Tasks**. Pin the panel to keep it open or press Escape to close. Configure activation, width, reminders, backups and an optional KDE shortcut under **Dashboard → Settings → Productivity Hub**.
+Hover the top edge just left of the right-hand notification area to reveal the hidden **Notes** and **Tasks** trigger. Pin the panel to keep it open or press Escape to close. Configure activation, width, reminders, backups and an optional KDE shortcut under **Dashboard → Settings → Productivity Hub**.
 
 The hub is included in `main`. See the [user guide](docs/USER-GUIDE.md#productivity-hub) for local storage, recovery and testing.
 

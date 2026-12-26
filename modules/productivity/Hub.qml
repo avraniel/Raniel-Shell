@@ -24,6 +24,8 @@ FocusScope {
     readonly property int fullHeight: Math.min(572, parent.height - 18)
     readonly property int edge: Math.min(96, fullWidth)
     readonly property bool revealed: hover.hovered && !suppressed
+    // Keep the edge hit area active while the surface itself is invisible at rest.
+    readonly property real revealAmount: Math.min(1, Math.max(peek.progress, morph.progress))
     anchors.right: parent.right
     anchors.rightMargin: panel.rightInset
     z: 45
@@ -79,19 +81,20 @@ FocusScope {
         onTriggered: if (!hover.hovered && !panel.pinned && !panel.editing && !search.activeFocus && !quick.activeFocus && panel.opened) panel.close()
     }
     Rectangle {
+        objectName: "hubSurface"
         anchors.fill: parent; radius: panel.radius
         topLeftRadius: 0; topRightRadius: 0
         bottomLeftRadius: panel.radius; bottomRightRadius: panel.radius
         color: Style.surface
-        border.color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.38)
-    }
-    Rectangle {
-        width: 42; height: 3; radius: 2; color: Style.accent
-        anchors.horizontalCenter: parent.horizontalCenter
+        border.color: Style.edgeLine
+        opacity: panel.revealAmount
+        visible: opacity > 0
     }
     Chip {
+        objectName: "hubPeek"
         width: parent.width; height: 38
         visible: !panel.opened && peek.progress > 0.1
+        opacity: Math.min(1, peek.progress)
         background: Rectangle { color: Style.card; bottomLeftRadius: panel.radius; bottomRightRadius: panel.radius }
         text: "Notes  /  Tasks" + (panel.store.prefs.counter ? "   " + panel.store.pending : "")
         onClicked: panel.open()
