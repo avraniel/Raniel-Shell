@@ -163,6 +163,7 @@ ShellRoot {
             Hub {
                 id: hub
                 store: productivity
+                leftClearance: shell.railWidth + 12
                 enabled: !powerDialog.expanded
                 onOpenedChanged: if (opened) {
                     dashboard.expanded = false

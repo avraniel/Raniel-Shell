@@ -60,8 +60,10 @@ Region {
     Region {
         intersection: Intersection.Combine
         x: mask.hubPanel ? Math.round(mask.hubPanel.x) : 0
+        y: mask.hubPanel ? Math.round(mask.hubPanel.y) : 0
         width: mask.hubPanel ? Math.round(mask.hubPanel.width) : 0
         height: mask.hubPanel ? Math.round(mask.hubPanel.height) : 0
         bottomLeftRadius: mask.hubPanel?.radius ?? 0
+        bottomRightRadius: mask.hubPanel?.radius ?? 0
     }
 }

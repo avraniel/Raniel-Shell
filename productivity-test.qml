@@ -10,6 +10,10 @@ ShellRoot {
         Item { id: previous; focus: true }
         Hub { id: first; anchors.rightMargin: 460; store: model }
         Hub { id: second; store: model }
+        Item {
+            width: 480; height: 500; visible: false
+            Hub { id: narrow; store: model }
+        }
         TestCase { id: pointer; when: false }
         Timer {
             interval: 130; running: true; repeat: true
@@ -28,6 +32,11 @@ ShellRoot {
                 }
                 if (tick === 1) {
                     check(!model.pending && !model.records.notes.length, "Empty state")
+                    check(second.anchors.rightMargin === 72, "Notification-edge inset")
+                    check(narrow.anchors.rightMargin === 38, "Narrow output inset")
+                    check(narrow.fullWidth <= 480 - 38 - narrow.leftClearance, "Narrow output width clamp")
+                    check(second.x + second.width === second.parent.width - 72, "Collapsed hub geometry")
+                    check(first.fullWidth <= first.parent.width - first.anchors.rightMargin - first.leftClearance, "Custom inset width clamp")
                     pointer.mouseMove(first, first.width - 4, 2)
                 }
                 if (tick === 7) {
@@ -75,6 +84,8 @@ ShellRoot {
                 }
                 if (tick === 20) {
                     check(second.opened && !model.failed, "Click activation or storage")
+                    check(second.x + second.width === second.parent.width - 72, "Expanded hub geometry")
+                    check(second.x >= second.leftClearance, "Rail clearance")
                     second.pinned = true
                     pointer.mouseMove(second.parent, 3, 500)
                     model.transfer("export", Quickshell.env("XDG_DATA_HOME") + "/test.json")

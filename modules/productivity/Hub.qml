@@ -15,12 +15,17 @@ FocusScope {
     property bool suppressed: false
     readonly property bool editing: !!editor.record
     readonly property bool occupied: opened || morph.progress > 0
-    readonly property int radius: Math.min(Style.corner, Math.floor(height / 2))
-    readonly property int fullWidth: Math.max(0, Math.min(store.prefs.panelWidth, parent.width - 64))
+    // Leave the right-hand notification edge free, including the collapsed trigger.
+    property int leftClearance: 64
+    readonly property int rightInset: Math.min(72, Math.max(0, Math.floor(parent.width * 0.08)))
+    readonly property int radius: Math.min(Style.corner, Math.floor(Math.min(width, height) / 2))
+    readonly property int fullWidth: Math.max(0, Math.min(store.prefs.panelWidth,
+        parent.width - anchors.rightMargin - leftClearance))
     readonly property int fullHeight: Math.min(572, parent.height - 18)
     readonly property int edge: Math.min(96, fullWidth)
     readonly property bool revealed: hover.hovered && !suppressed
     anchors.right: parent.right
+    anchors.rightMargin: panel.rightInset
     z: 45
     visible: store.prefs.available
     width: visible ? Math.round(edge + (Math.min(164, fullWidth) - edge) * peek.progress +
@@ -75,7 +80,8 @@ FocusScope {
     }
     Rectangle {
         anchors.fill: parent; radius: panel.radius
-        topLeftRadius: 0; topRightRadius: 0; bottomRightRadius: 0
+        topLeftRadius: 0; topRightRadius: 0
+        bottomLeftRadius: panel.radius; bottomRightRadius: panel.radius
         color: Style.surface
         border.color: Qt.rgba(Style.accent.r, Style.accent.g, Style.accent.b, 0.38)
     }
@@ -86,7 +92,7 @@ FocusScope {
     Chip {
         width: parent.width; height: 38
         visible: !panel.opened && peek.progress > 0.1
-        background: Rectangle { color: Style.card; bottomLeftRadius: panel.radius }
+        background: Rectangle { color: Style.card; bottomLeftRadius: panel.radius; bottomRightRadius: panel.radius }
         text: "Notes  /  Tasks" + (panel.store.prefs.counter ? "   " + panel.store.pending : "")
         onClicked: panel.open()
     }

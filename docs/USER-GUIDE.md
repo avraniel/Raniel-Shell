@@ -10,7 +10,7 @@ For a manual preview, run `qs -p "$PWD/shell.qml"` from the checkout after stopp
 
 ### Open and control the panel
 
-Move the pointer to the very top-right edge. The compact trigger shows Notes, Tasks and the pending count. Hover briefly or click to open. **Pin** keeps the panel visible when you leave. **Esc** saves editing changes and closes it, including when pinned. The dashboard and notification drawer yield this corner while the hub is open. Close it to use those panels again.
+Move the pointer to the top edge just left of the right-hand notification area. The Hub is inset by up to 72 logical pixels (less on narrower outputs), so the far-right edge remains free when collapsed. The compact trigger shows Notes, Tasks and the pending count. Hover briefly or click to open. **Pin** keeps the panel visible when you leave. **Esc** saves editing changes and closes it, including when pinned. The dashboard and notification drawer yield this corner while the hub is open. Close it to use those panels again.
 
 Open **Dashboard → Settings → Productivity Hub**. Toggle the hub, switch between hover and click, cycle 360, 384 and 400 px widths, hide the counter or disable reminders. The panel shrinks on narrow screens and follows the shell palette, motion preset and reduced-motion setting.
 
