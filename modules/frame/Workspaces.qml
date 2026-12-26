@@ -17,7 +17,11 @@ Item {
         change.running = true
     }
     function refreshWindows() {
-        if (windowQuery.running) return
+        if (windowQuery.running) {
+            windowRefresh.restart()
+            return
+        }
+        windowRefresh.stop()
         windowQuery.command = ["python3", root.windowsScript, "list"]
         windowQuery.running = true
     }
@@ -27,8 +31,14 @@ Item {
     function windowCountForDesktop(number: int): int {
         return windowsForDesktop(number).length
     }
-    onCurrentChanged: if (count > 0) refreshWindows()
-    onCountChanged: if (count > 0) refreshWindows()
+    // Update the desktop label immediately, but scan windows once switching settles.
+    onCurrentChanged: if (count > 0) windowRefresh.restart()
+    onCountChanged: if (count > 0) windowRefresh.restart()
+    Timer {
+        id: windowRefresh
+        interval: 180
+        onTriggered: root.refreshWindows()
+    }
     function focusWindow(windowId: string) {
         if (!windowId || windowFocus.running) return
         windowFocus.command = ["python3", root.windowsScript, "activate", windowId]

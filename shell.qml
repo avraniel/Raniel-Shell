@@ -26,7 +26,7 @@ ShellRoot {
             stdout: SplitParser { onRead: line => Style.lockStatus = line }
         }
     }
-    property bool launcherShortcutPulse: false
+    signal launcherRequested(string output)
     property bool shortcutHelperRunning: true
     property string shortcutStatus: "Starting…"
     property string shortcutDetail: ""
@@ -37,7 +37,11 @@ ShellRoot {
             onRead: line => {
                 try {
                     const message = JSON.parse(line)
-                    if (message.status === "pressed") shell.launcherShortcutPulse = !shell.launcherShortcutPulse
+                    if (message.status === "pressed") {
+                        const screens = Quickshell.screens
+                        const target = screens.find(screen => screen.name === message.output) ?? screens[0]
+                        if (target) shell.launcherRequested(target.name)
+                    }
                     else if (message.status === "ready") {
                         shell.shortcutStatus = "Ready"
                         shell.shortcutDetail = ""
@@ -140,8 +144,11 @@ ShellRoot {
                 }
                 Connections {
                     target: shell
-                    enabled: overlay.modelData === Quickshell.screens[0]
-                    function onLauncherShortcutPulseChanged() {
+                    function onLauncherRequested(output: string) {
+                        if (overlay.modelData.name !== output) {
+                            if (launcher.expanded) launcher.close()
+                            return
+                        }
                         if (hub.opened) hub.close()
                         launcher.expanded = !launcher.expanded
                     }
