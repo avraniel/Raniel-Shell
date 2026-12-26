@@ -132,10 +132,30 @@ def get_sinks():
     except json.JSONDecodeError:
         return [], ""
     sinks = []
-    for item in raw:
+    seen = set()
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict):
+            continue
         name = item.get("name", "")
+        if not isinstance(name, str) or not name or name in seen:
+            continue
+        seen.add(name)
+        props = item.get("properties") or {}
         desc = item.get("description") or name
-        sinks.append({"name": name, "label": desc})
+        mixer = props.get("alsa.mixer_name", "")
+        icon = "audio-speakers"
+        if "hdmi" in name.lower():
+            icon = "video-display"
+            monitor = desc.rsplit("[", 1)[-1].rstrip("]") if desc.endswith("]") else ""
+            if "Radeon" in desc and monitor and "Radeon" not in monitor:
+                desc = "AMD HDMI · " + monitor
+        elif "usb-Topping_DX1" in name:
+            desc, icon = "Topping DX1 · USB DAC", "audio-headphones"
+        elif mixer.startswith("Realtek") and "analog" in name:
+            desc = mixer + " · Analog"
+        elif "headphone" in desc.lower() or "bluez" in name:
+            icon = "audio-headphones"
+        sinks.append({"name": name, "label": desc, "icon": icon})
     return sinks, (default_sink if rc_def == 0 else "")
 
 
@@ -149,7 +169,11 @@ def select_sink(target=None):
     if not target or target not in names:
         return ""
     rc, _ = run_cmd(["pactl", "set-default-sink", target])
-    return target if rc == 0 else ""
+    if rc != 0:
+        return ""
+    # Let the server move default-following streams and respect pinned apps.
+    rc, actual = run_cmd(["pactl", "get-default-sink"])
+    return target if rc == 0 and actual == target else ""
 
 
 def spawn_detached(args):
