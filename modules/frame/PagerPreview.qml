@@ -9,16 +9,18 @@ Item {
     required property Workspaces workspaces
     property bool instant: Style.reduced
     property int desktop: 0
+    property var app: null
     property real anchorY: 60
     property bool railHovered: false
     readonly property bool inside: railHovered || cardHover.hovered
-    readonly property bool expanded: desktop > 0 && (railHovered || cardHover.hovered || keepOpen.running)
-    readonly property var items: desktop > 0 ? workspaces.windowsForDesktop(desktop) : []
-    readonly property var visibleItems: items.filter(w => !w.minimized)
+    readonly property bool expanded: (app !== null || desktop > 0) && (railHovered || cardHover.hovered || keepOpen.running)
+    readonly property var items: app ? [app] : desktop > 0 ? workspaces.windowsForDesktop(desktop) : []
+    readonly property var visibleItems: app ? items : items.filter(w => !w.minimized)
+    property string rowWindowId: ""
     property string hoveredWindowId: ""
     readonly property int panelWidth: Math.min(316, Math.max(220, parent.width - railWidth - 20))
     readonly property int headerHeight: 38
-    readonly property int previewHeight: 118
+    readonly property int previewHeight: app ? 174 : 146
     readonly property int rowHeight: 54
     readonly property int targetHeight: items.length
         ? Math.min(parent.height - 40, headerHeight + previewHeight + 38 + Math.min(items.length, 5) * (rowHeight + 6) - 6)
@@ -39,7 +41,18 @@ Item {
         NumberAnimation { duration: Style.duration(Style.fadeMs); easing.type: Style.switchCurve }
     }
 
+    function showApp(entry, centerY: real) {
+        keepOpen.stop()
+        desktop = 0
+        rowWindowId = ""
+        hoveredWindowId = ""
+        app = entry
+        anchorY = centerY
+        railHovered = true
+    }
     function show(number: int, centerY: real) {
+        app = null
+        rowWindowId = ""
         keepOpen.stop()
         if (!Style.dynamicAccent) Style.refreshWallpaperPath()
         if (number !== desktop) {
@@ -60,12 +73,14 @@ Item {
         railHovered = false
         hoveredWindowId = ""
         desktop = 0
+        app = null
+        rowWindowId = ""
     }
 
     Timer {
         id: keepOpen
         interval: 220
-        onTriggered: if (!root.inside) root.desktop = 0
+        onTriggered: if (!root.inside) root.closeNow()
     }
     HoverHandler {
         id: cardHover
@@ -101,12 +116,12 @@ Item {
                 spacing: 8
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Desktop " + root.desktop
+                    text: root.app ? "Window preview" : "Desktop " + root.desktop
                     color: Style.text
                     font { family: Style.fontFamily; pixelSize: Style.heading; bold: true }
                 }
                 Rectangle {
-                    visible: root.desktop === root.workspaces.current
+                    visible: !root.app && root.desktop === root.workspaces.current
                     anchors.verticalCenter: parent.verticalCenter
                     width: currentLabel.implicitWidth + 14
                     height: 20
@@ -122,7 +137,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: root.items.length > 0
+                    visible: !root.app && root.items.length > 0
                     text: root.items.length + (root.items.length === 1 ? " window" : " windows")
                     color: Style.muted
                     font { family: Style.fontFamily; pixelSize: 11 }
@@ -172,7 +187,8 @@ Item {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        root.workspaces.activate(root.desktop)
+                        if (root.app) root.workspaces.focusWindow(root.app.id)
+                        else root.workspaces.activate(root.desktop)
                         root.closeNow()
                     }
                 }
@@ -207,6 +223,7 @@ Item {
                             readonly property int col: index % cols
                             readonly property int row: Math.floor(index / cols)
                             readonly property var r: modelData.rect
+                            readonly property bool enlarged: !!root.app || root.rowWindowId === modelData.id
                             readonly property bool hasRect: !!r && r.w > 0 && r.h > 0
                             readonly property bool isHovered: root.hoveredWindowId === modelData.id || miniHit.containsMouse
                             readonly property string entryId: modelData.desktopFile || modelData.cls || ""
@@ -214,11 +231,11 @@ Item {
                             readonly property string iconName: entry?.icon || entryId
                             readonly property string appLabel: entry?.name || modelData.cls || "App"
 
-                            z: isHovered ? 20 : (modelData.active ? 10 : index)
-                            x: hasRect ? Math.round(r.x * canvasArea.width) : Math.round((col / cols) * canvasArea.width + 2)
-                            y: hasRect ? Math.round(r.y * canvasArea.height) : Math.round((row / rows) * canvasArea.height + 2)
-                            width: Math.max(24, hasRect ? Math.round(r.w * canvasArea.width) : Math.round(canvasArea.width / cols - 4))
-                            height: Math.max(20, hasRect ? Math.round(r.h * canvasArea.height) : Math.round(canvasArea.height / rows - 4))
+                            z: enlarged ? 1000 : isHovered ? 20 : (modelData.active ? 10 : index)
+                            x: enlarged ? 0 : hasRect ? Math.round(r.x * canvasArea.width) : Math.round((col / cols) * canvasArea.width + 2)
+                            y: enlarged ? 0 : hasRect ? Math.round(r.y * canvasArea.height) : Math.round((row / rows) * canvasArea.height + 2)
+                            width: enlarged ? canvasArea.width : Math.max(24, hasRect ? Math.round(r.w * canvasArea.width) : Math.round(canvasArea.width / cols - 4))
+                            height: enlarged ? canvasArea.height : Math.max(20, hasRect ? Math.round(r.h * canvasArea.height) : Math.round(canvasArea.height / rows - 4))
                             radius: 6
                             color: isHovered ? Style.raised : (modelData.active ? Style.selected : Style.card)
                             border.width: (isHovered || modelData.active) ? 1.5 : 1
@@ -227,6 +244,7 @@ Item {
                             Behavior on border.color { ColorAnimation { duration: Style.duration(Style.microMs) } }
 
                             Rectangle {
+                                visible: !streamLoader.item?.ready
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: parent.top
@@ -245,18 +263,25 @@ Item {
                                 height: width
                                 sourceSize: Qt.size(32, 32)
                                 asynchronous: true
-                                visible: status === Image.Ready && miniWin.width >= 26 && miniWin.height >= 24
+                                visible: !streamLoader.item?.ready && status === Image.Ready && miniWin.width >= 26 && miniWin.height >= 24
                                 source: miniWin.iconName ? Quickshell.iconPath(miniWin.iconName, "application-x-executable") : ""
                             }
                             Text {
                                 anchors.centerIn: parent
                                 anchors.verticalCenterOffset: 2
-                                visible: !miniIcon.visible
+                                visible: !streamLoader.item?.ready && !miniIcon.visible
                                 text: miniWin.appLabel.charAt(0).toUpperCase()
                                 color: Style.accent
                                 font { family: Style.fontFamily; pixelSize: 10; bold: true }
                             }
 
+                            Loader {
+                                id: streamLoader
+                                anchors.fill: parent
+                                anchors.margins: 2
+                                active: root.expanded && (miniWin.enlarged || (!root.rowWindowId && miniWin.index < 8))
+                                sourceComponent: WindowStream { windowId: miniWin.modelData.id }
+                            }
                             MouseArea {
                                 id: miniHit
                                 anchors.fill: parent
@@ -357,6 +382,8 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onContainsMouseChanged: {
+                            if (containsMouse && !row.modelData.minimized) root.rowWindowId = row.modelData.id
+                            else if (root.rowWindowId === row.modelData.id) root.rowWindowId = ""
                             if (containsMouse) root.hoveredWindowId = row.modelData.id
                             else if (root.hoveredWindowId === row.modelData.id) root.hoveredWindowId = ""
                         }

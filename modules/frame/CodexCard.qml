@@ -33,12 +33,7 @@ Rectangle {
         Item {
             width: parent.width
             height: 24
-            Label {
-                anchors.verticalCenter: parent.verticalCenter
-                text: ">_"
-                color: Style.accent
-                font { family: "monospace"; pixelSize: 17; bold: true }
-            }
+            CodexIcon { anchors.verticalCenter: parent.verticalCenter }
             Label {
                 x: 30
                 anchors.verticalCenter: parent.verticalCenter

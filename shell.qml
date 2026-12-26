@@ -102,6 +102,8 @@ ShellRoot {
                     onPowerRequested: powerDialog.expanded = true
                     onLogoClicked: launcher.expanded = !launcher.expanded
                     onDesktopHovered: (number, centerY) => pagerPopup.show(number, centerY)
+                    onAppHovered: (entry, centerY) => pagerPopup.showApp(entry, centerY)
+                    onAppActivated: pagerPopup.closeNow()
                     onDesktopHoverEnded: pagerPopup.leaveRail()
                     onTrayHovered: (label, centerY) => {
                         overlay.trayTipText = label

@@ -12,6 +12,8 @@ Item {
     signal logoClicked()
     signal desktopHovered(int number, real centerY)
     signal desktopHoverEnded()
+    signal appHovered(var entry, real centerY)
+    signal appActivated()
     signal trayHovered(string label, real centerY)
     signal trayHoverEnded()
     property date now: new Date()
@@ -35,13 +37,12 @@ Item {
         border.color: logoHit.containsMouse ? Style.accent : Style.edgeLine
         Behavior on border.color { ColorAnimation { duration: Style.duration(Style.microMs) } }
 
-        Text {
-            font.family: Style.logoFont
-            anchors.centerIn: parent
-            text: "R"
-            color: logoHit.containsMouse ? Style.ink : Style.accent
-            Behavior on color { ColorAnimation { duration: Style.duration(Style.microMs) } }
-            font { pixelSize: 20; bold: true }
+        Image {
+            anchors.fill: parent
+            anchors.margins: 2
+            source: "arco-raniel-logo.png"
+            sourceSize: Qt.size(96, 96)
+            fillMode: Image.PreserveAspectFit
         }
         MouseArea {
             id: logoHit
@@ -133,6 +134,16 @@ Item {
             }
         }
     }
+    RunningApps {
+        id: runningApps
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 38
+        y: codex.visible ? codex.y + codex.height + 8 : workspacePanel.y + workspacePanel.height + 6
+        height: Math.max(0, Math.min(contentHeight, statusColumn.y - y - 10))
+        onPreview: (entry, centerY) => rail.appHovered(entry, y + centerY)
+        onLeave: rail.desktopHoverEnded()
+        onActivated: rail.appActivated()
+    }
     CodexCard {
         x: rail.width + 8
         y: Math.max(8, Math.min(codex.y, rail.height - height - 8))
@@ -143,14 +154,14 @@ Item {
         id: codex
         anchors.horizontalCenter: parent.horizontalCenter
         y: workspacePanel.y + workspacePanel.height + 10
-        visible: y + height + 6 <= (desktopTitleWrap.visible ? desktopTitleWrap.y : rail.height / 2)
+        visible: y + height + 6 <= statusColumn.y - 44
         onShowTip: label => rail.trayHovered(label, y + height / 2)
         onHideTip: rail.trayHoverEnded()
     }
     Item {
         id: desktopTitleWrap
         anchors.centerIn: parent
-        visible: Style.showLabel
+        visible: Style.showLabel && y > runningApps.y + runningApps.height + 4 && y + height < statusColumn.y
         width: rail.width
         height: Math.max(56, desktopTitle.implicitWidth + 28)
         Rectangle {
@@ -197,6 +208,7 @@ Item {
         }
     }
     Column {
+        id: statusColumn
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 20

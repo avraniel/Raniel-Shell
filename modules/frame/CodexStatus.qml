@@ -45,7 +45,7 @@ Rectangle {
     }
     Timer {
         running: badge.visible
-        interval: 30000
+        interval: badge.expanded ? 5000 : 15000
         triggeredOnStart: true
         repeat: true
         onTriggered: reader.running = true
@@ -53,12 +53,7 @@ Rectangle {
     Column {
         anchors.centerIn: parent
         spacing: 3
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: ">_"
-            font { family: "monospace"; pixelSize: 14; bold: true }
-            color: badge.usage.primary || badge.usage.secondary ? Style.text : Style.muted
-        }
+        CodexIcon { anchors.horizontalCenter: parent.horizontalCenter }
         Repeater {
             model: ["primary", "secondary"]
             delegate: Rectangle {
@@ -86,6 +81,7 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onEntered: {
+            if (!reader.running) reader.running = true
             dismiss.stop()
             if (!badge.expanded) badge.showTip(badge.tip)
         }
