@@ -190,17 +190,19 @@ def spawn_detached(args):
         return False
 
 
-def status():
+def audio_status():
     sinks, default_sink = get_sinks()
     active_sink = next((s["label"] for s in sinks if s["name"] == default_sink), "")
+    return {"sinks": sinks, "defaultSink": default_sink, "sinkLabel": active_sink}
+
+
+def status():
     return {
         "ssid": get_wifi_ssid(),
         "brightness": get_brightness() if shutil.which("brightnessctl") else None,
         "nightLight": get_night_light(),
         "powerProfile": get_power_profile(),
-        "sinks": sinks,
-        "defaultSink": default_sink,
-        "sinkLabel": active_sink,
+        **audio_status(),
     }
 
 
@@ -221,7 +223,7 @@ def main():
         return 0 if ok else 1
     if action == "cycle-sink" or (action == "sink" and len(sys.argv) == 3):
         ok = select_sink(sys.argv[2] if action == "sink" else None)
-        print(json.dumps(status()), flush=True)
+        print(json.dumps(audio_status()), flush=True)
         return 0 if ok else 1
     if action == "screenshot":
         if shutil.which("spectacle"):

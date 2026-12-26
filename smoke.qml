@@ -5,6 +5,7 @@ import Quickshell
 import "modules/dashboard"
 import "modules/island"
 import "modules/frame"
+import "modules/core"
 
 ShellRoot {
     Workspaces { id: spaces }
@@ -20,6 +21,7 @@ ShellRoot {
         height: 420
         QuickControls {
             id: quick
+            instant: true
             railWidth: 52
             audio: QtObject { property bool muted: false; property real volume: 0.3 }
             adapter: QtObject { property bool enabled: false }
@@ -69,27 +71,57 @@ ShellRoot {
         }
         Timer {
             property int tick: 0
+            property real previousHeight: 0
             property bool intermediate: false
             interval: 50
             running: true
             repeat: true
+            function clickControl(name: string) {
+                const view = pointer.findChild(quick, "quickViewport")
+                const control = pointer.findChild(quick, name)
+                if (!control || !control.visible) throw Error("Missing " + name)
+                const pos = control.mapToItem(view.contentItem, 0, 0)
+                view.contentY = Math.max(0, Math.min(pos.y - 5, view.contentHeight - view.height))
+                pointer.mouseClick(control, control.width / 2, control.height / 2)
+            }
             onTriggered: {
                 tick++
                 if (tick === 1) pointer.mouseMove(quick.parent, 25, 370)
                 if (tick === 12) {
-                    if (quick.width !== 322) throw Error("Quick controls failed to expand")
-                    pointer.mouseMove(quick, 50, 60)
-                    pointer.mouseClick(quick, 50, 60)
-                    pointer.mouseClick(quick, 80, 140)
-                    pointer.mouseClick(quick, 220, 140)
-                    pointer.mouseClick(quick, 260, 74)
-                    pointer.mouseClick(quick, 60, 200)
+                    if (quick.width !== quick.panelWidth || quick.y < 0) throw Error("Panel bounds")
+                    if (pointer.findChild(quick, "wifiTile").visible) throw Error("Wi-Fi default")
+                    Style.change("widgetWifi", true)
+                    pointer.mouseMove(quick, 50, 80)
+                    pointer.mouseClick(quick, 50, 80)
+                    pointer.mouseClick(quick, 260, 88)
+                }
+                if (tick === 13) {
+                    clickControl("wifiTile")
+                    clickControl("bluetoothTile")
+                    clickControl("dndButton")
                     if (!quick.dndActive) throw Error("DND toggle failed")
-                    quick.applyStatus(JSON.stringify({sinks: [{name:"a", label:"Speakers"}, {name:"b", label:"Headphones"}], defaultSink:"a"}))
-                    pointer.mouseClick(quick, 260, 200)
+                    quick.applyStatus(JSON.stringify({sinks: ["a","b","c","d"].map(name => ({name, label:name})), defaultSink:"b"}))
+                }
+                if (tick === 14) {
+                    if (quick.featuredSinks.length !== 3 || !pointer.findChild(quick, "output-1").selected)
+                        throw Error("Featured outputs failed")
+                    clickControl("allOutputs")
                     if (!quick.choosingOutput) throw Error("Output picker failed")
                     pointer.mouseClick(quick, 100, 30)
                     if (quick.choosingOutput) throw Error("Output picker did not close")
+                    clickControl("allOutputs")
+                    quick.applyStatus('{"sinks":[{"name":"a","label":"USB"}],"defaultSink":"a"}')
+                    if (quick.choosingOutput || quick.featuredSinks.length !== 1) throw Error("USB removal")
+                }
+                if (tick === 15) {
+                    const view = pointer.findChild(quick, "quickViewport")
+                    previousHeight = view.contentHeight
+                    Style.change("widgetAudioOutputs", false)
+                }
+                if (tick === 16) {
+                    if (pointer.findChild(quick, "quickViewport").contentHeight >= previousHeight)
+                        throw Error("Hidden outputs occupied space")
+                    quick.applyStatus('{"sinks":[]}')
                 }
                 if (tick === 17) {
                     if (!quick.expanded || !quick.audio.muted || !quick.adapter.enabled

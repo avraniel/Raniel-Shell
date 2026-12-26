@@ -35,7 +35,7 @@ Region {
         intersection: Intersection.Combine
         x: mask.sidebar.width
         y: mask.leftPanel.y
-        width: Math.round(mask.leftPanel.width)
+        width: mask.leftPanel.visible ? Math.round(mask.leftPanel.width) : 0
         height: mask.leftPanel.height
         topRightRadius: mask.leftPanel.radius
         bottomRightRadius: mask.leftPanel.radius

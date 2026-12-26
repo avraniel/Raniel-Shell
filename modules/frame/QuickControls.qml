@@ -26,7 +26,7 @@ Item {
     property var adapter: Bluetooth.defaultAdapter
     property var network: Networking
     readonly property bool wifiAvailable: network.backend !== NetworkBackendType.None
-    readonly property bool inside: trigger.hovered || surface.hovered || volume.pressed || micSlider.pressed || brightSlider.pressed
+    readonly property bool inside: trigger.hovered || surface.hovered || viewport.dragging || picker.dragging || volume.pressed || micSlider.pressed || brightSlider.pressed
     readonly property var player: Services.player
 
     property bool localDnd: false
@@ -53,7 +53,7 @@ Item {
     x: railWidth
     y: parent.height - height - 32
     width: Math.round(panelWidth * morph.progress)
-    height: panelCol.implicitHeight + 30
+    height: Math.min(panelCol.implicitHeight + 32, Math.max(0, parent.height - 48))
     Behavior on height {
         enabled: !root.instant && root.expanded
         NumberAnimation { duration: Style.duration(Style.fadeMs); easing.type: Style.switchCurve }
@@ -65,30 +65,35 @@ Item {
         if (!trimmed) return
         try {
             const data = JSON.parse(trimmed)
-            if (typeof data.ssid === "string") wifiSsid = data.ssid
-            if (typeof data.brightness === "number") {
-                hasBrightness = true
-                if (!brightSlider.pressed && !brightProc.running && !brightPending) brightnessPercent = data.brightness
-            } else {
-                hasBrightness = false
+            if ("ssid" in data) {
+                if (typeof data.ssid === "string") wifiSsid = data.ssid
+                if (typeof data.brightness === "number") {
+                    hasBrightness = true
+                    if (!brightSlider.pressed && !brightProc.running && !brightPending) brightnessPercent = data.brightness
+                } else {
+                    hasBrightness = false
+                }
+                nightLight = typeof data.nightLight === "boolean" ? data.nightLight : null
+                powerProfile = typeof data.powerProfile === "string" ? data.powerProfile : ""
             }
-            nightLight = typeof data.nightLight === "boolean" ? data.nightLight : null
-            powerProfile = typeof data.powerProfile === "string" ? data.powerProfile : ""
-            sinks = Array.isArray(data.sinks) ? data.sinks : []
+            const devices = Array.isArray(data.sinks) ? data.sinks : []
+            if (JSON.stringify(devices) !== JSON.stringify(sinks)) sinks = devices
             defaultSink = data.defaultSink || ""
-            if (sinks.length < 2) choosingOutput = false
+            if (sinks.length <= 3) choosingOutput = false
             sinkLabel = typeof data.sinkLabel === "string" ? data.sinkLabel : ""
         } catch (error) {}
     }
 
     function refreshStatus() {
         if (probe.running || actionProc.running) return
+        probe.obsolete = false
         probe.command = ["python3", helperScript, "status"]
         probe.running = true
     }
 
     function runAction(args: var) {
         if (actionProc.running) return
+        if (probe.running) probe.obsolete = true
         actionProc.command = ["python3", helperScript].concat(args)
         actionProc.running = true
     }
@@ -110,14 +115,19 @@ Item {
         else localDnd = !localDnd
     }
 
+    Connections {
+        target: Style
+        function onShowAudioOutputsChanged() { root.choosingOutput = false }
+    }
     onExpandedChanged: {
+        if (expanded) viewport.contentY = 0
         choosingOutput = false
         if (expanded) refreshStatus()
     }
     Timer {
         interval: 5000
         repeat: true
-        running: root.expanded && !root.choosingOutput
+        running: root.expanded
         onTriggered: root.refreshStatus()
     }
     onInsideChanged: {
@@ -126,12 +136,13 @@ Item {
             expanded = true
         } else dismiss.restart()
     }
-    Timer { id: dismiss; interval: 230; onTriggered: root.expanded = false }
+    Timer { id: dismiss; interval: root.choosingOutput ? 600 : 300; onTriggered: if (!root.inside) root.expanded = false }
 
     Timer { id: failure; interval: 2600 }
     Process {
         id: probe
-        stdout: StdioCollector { onStreamFinished: if (!actionProc.running) root.applyStatus(text) }
+        property bool obsolete: false
+        stdout: StdioCollector { onStreamFinished: if (!probe.obsolete && !actionProc.running) root.applyStatus(text) }
     }
     Process {
         id: actionProc
@@ -170,402 +181,425 @@ Item {
         opacity: morph.opacity
         enabled: root.expanded
 
-        Column {
-            id: panelCol
+        Flickable {
+            id: viewport
+            objectName: "quickViewport"
+            clip: true
+            height: Math.max(0, root.height - 32)
+            contentHeight: panelCol.implicitHeight
+            contentWidth: width
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
             visible: !root.choosingOutput
             anchors.right: parent.right
             anchors.rightMargin: 16
             y: 16
             width: root.panelWidth - 32
-            spacing: 8
+            Column {
+                id: panelCol
+                width: viewport.width
+                spacing: 8
 
-            // Header + Battery details (height 20; Vol row starts at y: 44 to preserve smoke coords)
-            Item {
-                width: parent.width
-                height: 20
-                Text {
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: failure.running ? "Action failed" : "Quick controls"
-                    color: Style.text
-                    font { family: Style.fontFamily; pixelSize: Style.heading; bold: true }
-                }
-                Rectangle {
-                    visible: Style.showBattery && root.batteryText.length > 0
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: batLabel.implicitWidth + 14
+                // Header and battery
+                Item {
+                    width: parent.width
                     height: 20
-                    radius: 10
+                    Text {
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: failure.running ? "Action failed" : "Quick controls"
+                        color: Style.text
+                        font { family: Style.fontFamily; pixelSize: Style.heading; bold: true }
+                    }
+                    Rectangle {
+                        visible: Style.showBattery && root.batteryText.length > 0
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: batLabel.implicitWidth + 14
+                        height: 20
+                        radius: 10
+                        color: Style.card
+                        border.width: 1
+                        border.color: Style.edgeLine
+                        Text {
+                            id: batLabel
+                            anchors.centerIn: parent
+                            text: root.batteryText
+                            color: UPower.onBattery && root.batteryPercent <= 20 ? Style.accent : Style.muted
+                            font { family: Style.fontFamily; pixelSize: 10; bold: true }
+                        }
+                    }
+                }
+
+                Section { text: "VOLUME" }
+                Row {
+                    width: parent.width
+                    spacing: 12
+                    Tile {
+                        width: 82
+                        height: 54
+                        label: root.audio?.muted ? "Unmute" : "Mute"
+                        status: root.audio ? Math.round(root.audio.volume * 100) + "%" : "Unavailable"
+                        enabled: !!root.audio
+                        active: !!root.audio?.muted
+                        onChosen: if (root.audio) root.audio.muted = !root.audio.muted
+                    }
+                    Slider {
+                        id: volume
+                        width: parent.width - 94
+                        height: 54
+                        enabled: !!root.audio
+                        value: Math.min(1, root.audio?.volume ?? 0)
+                        onMoved: if (root.audio) root.audio.volume = value
+                        background: Rectangle {
+                            x: volume.leftPadding; y: (volume.height - height) / 2
+                            width: volume.availableWidth; height: 6; radius: 3; color: Style.raised
+                            Rectangle { width: volume.visualPosition * parent.width; height: 6; radius: 3; color: Style.accent }
+                        }
+                        handle: Rectangle {
+                            x: volume.leftPadding + volume.visualPosition * (volume.availableWidth - width)
+                            y: (volume.height - height) / 2
+                            scale: volume.pressed ? 1.24 : 1
+                            Behavior on scale { NumberAnimation { duration: Style.duration(Style.microMs) } }
+                            width: 16; height: 16; radius: 8; color: volume.enabled ? Style.text : Style.muted
+                        }
+                    }
+                }
+
+
+
+                // Three instantly accessible outputs; use the existing full picker for more.
+                Column {
+                    visible: Style.showAudioOutputs && root.sinks.length > 0
+                    width: parent.width
+                    spacing: 5
+                    Text {
+                        text: "AUDIO OUTPUTS · " + root.sinks.length + " available"
+                        color: Style.muted
+                        font { family: Style.fontFamily; pixelSize: 11; bold: true }
+                    }
+                    Repeater {
+                        model: root.featuredSinks
+                        Rectangle {
+                            id: outputCard
+                            objectName: "output-" + index
+                            required property var modelData
+                            required property int index
+                            readonly property bool selected: modelData.name === root.defaultSink
+                            width: parent.width
+                            height: 38
+                            radius: 11
+                            color: selected ? Style.selected : Style.card
+                            border.width: 1
+                            border.color: selected || selectOutput.containsMouse ? Style.accent : Style.edgeLine
+                            Behavior on border.color { ColorAnimation { duration: Style.duration(Style.microMs) } }
+                            Image {
+                                x: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 18; height: 18
+                                fillMode: Image.PreserveAspectFit
+                                source: "icons/" + (outputCard.modelData.icon || "audio-speakers") + ".svg"
+                            }
+                            Text {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: outputCard.selected
+                                text: "✓ Active"
+                                color: Style.accent
+                                font { family: Style.fontFamily; pixelSize: 11; bold: true }
+                            }
+                            Text {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 38
+                                anchors.right: parent.right
+                                anchors.rightMargin: outputCard.selected ? 78 : 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: outputCard.modelData.label
+                                color: Style.text
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
+                                font { family: Style.fontFamily; pixelSize: Style.small; bold: outputCard.selected }
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                id: selectOutput
+                                hoverEnabled: true
+                                enabled: !actionProc.running && !outputCard.selected
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: root.runAction(["sink", outputCard.modelData.name])
+                            }
+                        }
+                    }
+                    Chip {
+                        width: parent.width
+                        objectName: "allOutputs"
+                        visible: root.sinks.length > 3
+                        enabled: !actionProc.running
+                        label: root.featuredSinks.some(device => device.name === root.defaultSink)
+                            ? "All outputs  ›" : "All outputs  ·  " + (root.sinkLabel || "Select")
+                        active: false
+                        onChosen: root.choosingOutput = true
+                    }
+                }
+
+                Section { text: "CONNECTIVITY"; visible: Style.showWifi || Style.showBluetooth }
+                Row {
+                    visible: Style.showWifi || Style.showBluetooth
+                    width: parent.width
+                    spacing: Style.gap
+                    Tile {
+                        objectName: "wifiTile"
+                        visible: Style.showWifi
+                        width: Style.showBluetooth ? (parent.width - Style.gap) / 2 : parent.width
+                        label: "Wi-Fi"
+                        status: !enabled ? "Unavailable"
+                            : !active ? "Off"
+                            : (root.wifiSsid || "On")
+                        enabled: root.wifiAvailable
+                        active: root.network.wifiEnabled
+                        onChosen: root.network.wifiEnabled = !root.network.wifiEnabled
+                    }
+                    Tile {
+                        objectName: "bluetoothTile"
+                        visible: Style.showBluetooth
+                        width: Style.showWifi ? (parent.width - Style.gap) / 2 : parent.width
+                        label: "Bluetooth"
+                        enabled: !!root.adapter
+                        active: !!root.adapter?.enabled
+                        onChosen: if (root.adapter) root.adapter.enabled = !root.adapter.enabled
+                    }
+                }
+
+                // Mic mute + input slider
+                Row {
+                    visible: Style.showMic
+                    width: parent.width
+                    height: 30
+                    spacing: 8
+                    Chip {
+                        width: 66
+                        height: 30
+                        label: root.mic?.muted ? "Mic Off" : "Mic"
+                        enabled: !!root.mic
+                        active: !!root.mic?.muted
+                        onChosen: if (root.mic) root.mic.muted = !root.mic.muted
+                    }
+                    Slider {
+                        id: micSlider
+                        width: parent.width - 74
+                        height: 30
+                        enabled: !!root.mic
+                        value: Math.min(1, root.mic?.volume ?? 0)
+                        onMoved: if (root.mic) root.mic.volume = value
+                        background: Rectangle {
+                            x: micSlider.leftPadding; y: (micSlider.height - height) / 2
+                            width: micSlider.availableWidth; height: 5; radius: 2.5; color: Style.raised
+                            Rectangle { width: micSlider.visualPosition * parent.width; height: 5; radius: 2.5; color: root.mic?.muted ? Style.muted : Style.cool }
+                        }
+                        handle: Rectangle {
+                            x: micSlider.leftPadding + micSlider.visualPosition * (micSlider.availableWidth - width)
+                            y: (micSlider.height - height) / 2
+                            scale: micSlider.pressed ? 1.2 : 1
+                            width: 13; height: 13; radius: 6.5; color: micSlider.enabled ? Style.text : Style.muted
+                        }
+                    }
+                }
+
+                // Brightness slider (auto-hidden when no backlight device exists)
+                Section { text: "DISPLAY & POWER"; visible: (Style.showBrightness && root.hasBrightness) || root.powerProfile.length > 0 }
+                Row {
+                    visible: Style.showBrightness && root.hasBrightness
+                    width: parent.width
+                    height: 30
+                    spacing: 8
+                    Text {
+                        width: 66
+                        height: 30
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        text: "☀ " + root.brightnessPercent + "%"
+                        color: Style.muted
+                        font { family: Style.fontFamily; pixelSize: 11; bold: true }
+                    }
+                    Slider {
+                        id: brightSlider
+                        width: parent.width - 74
+                        height: 30
+                        from: 5
+                        to: 100
+                        value: root.brightnessPercent
+                        onMoved: root.setBrightness(Math.round(value))
+                        background: Rectangle {
+                            x: brightSlider.leftPadding; y: (brightSlider.height - height) / 2
+                            width: brightSlider.availableWidth; height: 5; radius: 2.5; color: Style.raised
+                            Rectangle { width: brightSlider.visualPosition * parent.width; height: 5; radius: 2.5; color: Style.warm }
+                        }
+                        handle: Rectangle {
+                            x: brightSlider.leftPadding + brightSlider.visualPosition * (brightSlider.availableWidth - width)
+                            y: (brightSlider.height - height) / 2
+                            scale: brightSlider.pressed ? 1.2 : 1
+                            width: 13; height: 13; radius: 6.5; color: Style.text
+                        }
+                    }
+                }
+
+                // Power profile selector (auto-hidden when daemon is unavailable)
+                Row {
+                    visible: root.powerProfile.length > 0
+                    width: parent.width
+                    height: 28
+                    spacing: 4
+                    Repeater {
+                        model: [
+                            { id: "power-saver", label: "Saver" },
+                            { id: "balanced", label: "Balanced" },
+                            { id: "performance", label: "Perf" }
+                        ]
+                        Chip {
+                            required property var modelData
+                            width: (parent.width - 8) / 3
+                            height: 28
+                            label: modelData.label
+                            active: root.powerProfile === modelData.id
+                            onChosen: root.runAction(["profile", modelData.id])
+                        }
+                    }
+                }
+
+                // Mini Now Playing strip
+                Rectangle {
+                    visible: Style.showMedia && !!root.player
+                    width: parent.width
+                    height: 46
+                    radius: 13
                     color: Style.card
                     border.width: 1
                     border.color: Style.edgeLine
-                    Text {
-                        id: batLabel
-                        anchors.centerIn: parent
-                        text: root.batteryText
-                        color: UPower.onBattery && root.batteryPercent <= 20 ? Style.accent : Style.muted
-                        font { family: Style.fontFamily; pixelSize: 10; bold: true }
-                    }
-                }
-            }
-
-            // Output Volume row (y: 44..98)
-            Row {
-                width: parent.width
-                spacing: 12
-                Tile {
-                    width: 82
-                    height: 54
-                    label: root.audio?.muted ? "Unmute" : "Mute"
-                    status: root.audio ? Math.round(root.audio.volume * 100) + "%" : "Unavailable"
-                    enabled: !!root.audio
-                    active: !!root.audio?.muted
-                    onChosen: if (root.audio) root.audio.muted = !root.audio.muted
-                }
-                Slider {
-                    id: volume
-                    width: parent.width - 94
-                    height: 54
-                    enabled: !!root.audio
-                    value: Math.min(1, root.audio?.volume ?? 0)
-                    onMoved: if (root.audio) root.audio.volume = value
-                    background: Rectangle {
-                        x: volume.leftPadding; y: (volume.height - height) / 2
-                        width: volume.availableWidth; height: 6; radius: 3; color: Style.raised
-                        Rectangle { width: volume.visualPosition * parent.width; height: 6; radius: 3; color: Style.accent }
-                    }
-                    handle: Rectangle {
-                        x: volume.leftPadding + volume.visualPosition * (volume.availableWidth - width)
-                        y: (volume.height - height) / 2
-                        scale: volume.pressed ? 1.24 : 1
-                        Behavior on scale { NumberAnimation { duration: Style.duration(Style.microMs) } }
-                        width: 16; height: 16; radius: 8; color: volume.enabled ? Style.text : Style.muted
-                    }
-                }
-            }
-
-            Item { width: 1; height: 2 }
-
-            // Optional network cards.
-            Row {
-                visible: Style.showWifi || Style.showBluetooth
-                width: parent.width
-                spacing: Style.gap
-                Tile {
-                    visible: Style.showWifi
-                    width: Style.showBluetooth ? (parent.width - Style.gap) / 2 : parent.width
-                    label: "Wi-Fi"
-                    status: !enabled ? "Unavailable"
-                        : !active ? "Off"
-                        : (root.wifiSsid || "On")
-                    enabled: root.wifiAvailable
-                    active: root.network.wifiEnabled
-                    onChosen: root.network.wifiEnabled = !root.network.wifiEnabled
-                }
-                Tile {
-                    visible: Style.showBluetooth
-                    width: Style.showWifi ? (parent.width - Style.gap) / 2 : parent.width
-                    label: "Bluetooth"
-                    enabled: !!root.adapter
-                    active: !!root.adapter?.enabled
-                    onChosen: if (root.adapter) root.adapter.enabled = !root.adapter.enabled
-                }
-            }
-
-            // Three instantly accessible outputs; use the existing full picker for more.
-            Column {
-                visible: Style.showAudioOutputs && root.sinks.length > 0
-                width: parent.width
-                spacing: 5
-                Text {
-                    text: "AUDIO OUTPUTS · " + root.sinks.length + " available"
-                    color: Style.muted
-                    font { family: Style.fontFamily; pixelSize: 11; bold: true }
-                }
-                Repeater {
-                    model: root.featuredSinks
-                    Rectangle {
-                        id: outputCard
-                        required property var modelData
-                        required property int index
-                        readonly property bool selected: modelData.name === root.defaultSink
-                        width: parent.width
-                        height: 38
-                        radius: 11
-                        color: selected ? Style.selected : Style.card
-                        border.width: 1
-                        border.color: selected ? Style.accent : Style.edgeLine
-                        Text {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 12
+                    Row {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 8
+                        spacing: 8
+                        Column {
+                            width: parent.width - 70
                             anchors.verticalCenter: parent.verticalCenter
-                            text: outputCard.selected ? "◉" : "○"
-                            color: outputCard.selected ? Style.accent : Style.muted
-                            font.pixelSize: 17
+                            spacing: 1
+                            Text {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
+                                text: root.player?.trackTitle || (root.player?.isPlaying ? "Now playing" : "Media ready")
+                                color: Style.text
+                                font { family: Style.fontFamily; pixelSize: 12; bold: true }
+                            }
+                            Text {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
+                                text: root.player?.trackArtist || root.player?.identity || ""
+                                color: Style.muted
+                                font { family: Style.fontFamily; pixelSize: 10 }
+                            }
                         }
-                        Text {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 38
-                            anchors.right: parent.right
-                            anchors.rightMargin: 10
+                        Rectangle {
+                            width: 28; height: 28; radius: 14
                             anchors.verticalCenter: parent.verticalCenter
-                            text: outputCard.modelData.label
-                            color: Style.text
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
-                            font { family: Style.fontFamily; pixelSize: Style.small; bold: outputCard.selected }
+                            enabled: !!root.player?.canTogglePlaying
+                            color: playHit.containsMouse ? Style.raised : Style.selected
+                            Text {
+                                anchors.centerIn: parent
+                                text: root.player?.isPlaying ? "Ⅱ" : "▶"
+                                color: Style.accent
+                                font { family: Style.fontFamily; pixelSize: 11; bold: true }
+                            }
+                            MouseArea {
+                                id: playHit
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.player?.togglePlaying()
+                            }
                         }
-                        MouseArea {
-                            anchors.fill: parent
-                            enabled: !actionProc.running && !outputCard.selected
-                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                            onClicked: root.runAction(["sink", outputCard.modelData.name])
+                        Rectangle {
+                            width: 26; height: 26; radius: 13
+                            anchors.verticalCenter: parent.verticalCenter
+                            enabled: !!root.player?.canGoNext
+                            opacity: enabled ? 1 : 0.4
+                            color: nextHit.containsMouse ? Style.raised : "transparent"
+                            Text {
+                                anchors.centerIn: parent
+                                text: "▶|"
+                                color: Style.text
+                                font { family: Style.fontFamily; pixelSize: 10; bold: true }
+                            }
+                            MouseArea {
+                                id: nextHit
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.player?.next()
+                            }
                         }
                     }
                 }
-                Chip {
-                    width: parent.width
-                    visible: root.sinks.length > 3
-                    label: "Show all audio devices"
-                    active: false
-                    onChosen: root.choosingOutput = true
-                }
-            }
 
-            // DND + Night Light + Audio Output switcher
-            Row {
-                width: parent.width
-                spacing: 6
-                Chip {
-                    width: (parent.width - 12) / 3
-                    label: root.dndActive ? "DND On" : "DND"
-                    active: root.dndActive
-                    onChosen: root.toggleDnd()
-                }
-                Chip {
-                    width: (parent.width - 12) / 3
-                    label: "Night"
-                    enabled: root.nightLight !== null
-                    active: root.nightLight === true
-                    onChosen: root.runAction(["night-toggle"])
-                }
-                Chip {
-                    width: (parent.width - 12) / 3
-                    label: "All outputs"
-                    enabled: root.sinks.length > 1 && !actionProc.running
-                    active: false
-                    onChosen: root.choosingOutput = true
-                }
-            }
-
-            // Mic mute + input slider
-            Row {
-                visible: Style.showMic
-                width: parent.width
-                height: 30
-                spacing: 8
-                Chip {
-                    width: 66
-                    height: 30
-                    label: root.mic?.muted ? "Mic Off" : "Mic"
-                    enabled: !!root.mic
-                    active: !!root.mic?.muted
-                    onChosen: if (root.mic) root.mic.muted = !root.mic.muted
-                }
-                Slider {
-                    id: micSlider
-                    width: parent.width - 74
-                    height: 30
-                    enabled: !!root.mic
-                    value: Math.min(1, root.mic?.volume ?? 0)
-                    onMoved: if (root.mic) root.mic.volume = value
-                    background: Rectangle {
-                        x: micSlider.leftPadding; y: (micSlider.height - height) / 2
-                        width: micSlider.availableWidth; height: 5; radius: 2.5; color: Style.raised
-                        Rectangle { width: micSlider.visualPosition * parent.width; height: 5; radius: 2.5; color: root.mic?.muted ? Style.muted : Style.cool }
-                    }
-                    handle: Rectangle {
-                        x: micSlider.leftPadding + micSlider.visualPosition * (micSlider.availableWidth - width)
-                        y: (micSlider.height - height) / 2
-                        scale: micSlider.pressed ? 1.2 : 1
-                        width: 13; height: 13; radius: 6.5; color: micSlider.enabled ? Style.text : Style.muted
-                    }
-                }
-            }
-
-            // Brightness slider (auto-hidden when no backlight device exists)
-            Row {
-                visible: Style.showBrightness && root.hasBrightness
-                width: parent.width
-                height: 30
-                spacing: 8
-                Text {
-                    width: 66
-                    height: 30
-                    verticalAlignment: Text.AlignVCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    text: "☀ " + root.brightnessPercent + "%"
-                    color: Style.muted
-                    font { family: Style.fontFamily; pixelSize: 11; bold: true }
-                }
-                Slider {
-                    id: brightSlider
-                    width: parent.width - 74
-                    height: 30
-                    from: 5
-                    to: 100
-                    value: root.brightnessPercent
-                    onMoved: root.setBrightness(Math.round(value))
-                    background: Rectangle {
-                        x: brightSlider.leftPadding; y: (brightSlider.height - height) / 2
-                        width: brightSlider.availableWidth; height: 5; radius: 2.5; color: Style.raised
-                        Rectangle { width: brightSlider.visualPosition * parent.width; height: 5; radius: 2.5; color: Style.warm }
-                    }
-                    handle: Rectangle {
-                        x: brightSlider.leftPadding + brightSlider.visualPosition * (brightSlider.availableWidth - width)
-                        y: (brightSlider.height - height) / 2
-                        scale: brightSlider.pressed ? 1.2 : 1
-                        width: 13; height: 13; radius: 6.5; color: Style.text
-                    }
-                }
-            }
-
-            // Power profile selector (auto-hidden when daemon is unavailable)
-            Row {
-                visible: root.powerProfile.length > 0
-                width: parent.width
-                height: 28
-                spacing: 4
-                Repeater {
-                    model: [
-                        { id: "power-saver", label: "Saver" },
-                        { id: "balanced", label: "Balanced" },
-                        { id: "performance", label: "Perf" }
-                    ]
-                    Chip {
-                        required property var modelData
-                        width: (parent.width - 8) / 3
-                        height: 28
-                        label: modelData.label
-                        active: root.powerProfile === modelData.id
-                        onChosen: root.runAction(["profile", modelData.id])
-                    }
-                }
-            }
-
-            // Mini Now Playing strip
-            Rectangle {
-                visible: Style.showMedia && !!root.player
-                width: parent.width
-                height: 46
-                radius: 13
-                color: Style.card
-                border.width: 1
-                border.color: Style.edgeLine
+                Section { text: "QUICK ACTIONS" }
                 Row {
-                    anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 8
-                    spacing: 8
-                    Column {
-                        width: parent.width - 70
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 1
-                        Text {
-                            width: parent.width
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
-                            text: root.player?.trackTitle || (root.player?.isPlaying ? "Now playing" : "Media ready")
-                            color: Style.text
-                            font { family: Style.fontFamily; pixelSize: 12; bold: true }
-                        }
-                        Text {
-                            width: parent.width
-                            elide: Text.ElideRight
-                            textFormat: Text.PlainText
-                            text: root.player?.trackArtist || root.player?.identity || ""
-                            color: Style.muted
-                            font { family: Style.fontFamily; pixelSize: 10 }
-                        }
+                    width: parent.width
+                    spacing: 6
+                    Chip {
+                        width: (parent.width - 6) / 2
+                        objectName: "dndButton"
+                        label: root.dndActive ? "DND On" : "DND"
+                        active: root.dndActive
+                        onChosen: root.toggleDnd()
                     }
-                    Rectangle {
-                        width: 28; height: 28; radius: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        enabled: !!root.player?.canTogglePlaying
-                        color: playHit.containsMouse ? Style.raised : Style.selected
-                        Text {
-                            anchors.centerIn: parent
-                            text: root.player?.isPlaying ? "Ⅱ" : "▶"
-                            color: Style.accent
-                            font { family: Style.fontFamily; pixelSize: 11; bold: true }
-                        }
-                        MouseArea {
-                            id: playHit
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.player?.togglePlaying()
-                        }
-                    }
-                    Rectangle {
-                        width: 26; height: 26; radius: 13
-                        anchors.verticalCenter: parent.verticalCenter
-                        enabled: !!root.player?.canGoNext
-                        opacity: enabled ? 1 : 0.4
-                        color: nextHit.containsMouse ? Style.raised : "transparent"
-                        Text {
-                            anchors.centerIn: parent
-                            text: "▶|"
-                            color: Style.text
-                            font { family: Style.fontFamily; pixelSize: 10; bold: true }
-                        }
-                        MouseArea {
-                            id: nextHit
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.player?.next()
-                        }
+                    Chip {
+                        width: (parent.width - 6) / 2
+                        label: "Night light"
+                        enabled: root.nightLight !== null
+                        active: root.nightLight === true
+                        onChosen: root.runAction(["night-toggle"])
                     }
                 }
-            }
 
-            // Quick Actions: Screenshot, Color Picker, Lock
-            Row {
-                width: parent.width
-                spacing: 6
-                Chip {
-                    width: (parent.width - 12) / 3
-                    height: 30
-                    label: "Shot"
-                    active: false
-                    onChosen: {
-                        root.expanded = false
-                        launcherProc.command = ["python3", root.helperScript, "screenshot"]
-                        launcherProc.running = true
+                // Quick Actions: Screenshot, Color Picker, Lock
+                Row {
+                    width: parent.width
+                    spacing: 6
+                    Chip {
+                        width: (parent.width - 12) / 3
+                        height: 30
+                        label: "Screenshot"
+                        active: false
+                        onChosen: {
+                            root.expanded = false
+                            launcherProc.command = ["python3", root.helperScript, "screenshot"]
+                            launcherProc.running = true
+                        }
                     }
-                }
-                Chip {
-                    width: (parent.width - 12) / 3
-                    height: 30
-                    label: "Pick"
-                    active: false
-                    onChosen: {
-                        root.expanded = false
-                        launcherProc.command = ["python3", root.helperScript, "color-picker"]
-                        launcherProc.running = true
+                    Chip {
+                        width: (parent.width - 12) / 3
+                        height: 30
+                        label: "Color picker"
+                        active: false
+                        onChosen: {
+                            root.expanded = false
+                            launcherProc.command = ["python3", root.helperScript, "color-picker"]
+                            launcherProc.running = true
+                        }
                     }
-                }
-                Chip {
-                    width: (parent.width - 12) / 3
-                    height: 30
-                    label: "Lock"
-                    active: false
-                    onChosen: {
-                        root.expanded = false
-                        launcherProc.command = ["python3", root.helperScript, "lock"]
-                        launcherProc.running = true
+                    Chip {
+                        width: (parent.width - 12) / 3
+                        height: 30
+                        label: "Lock"
+                        active: false
+                        onChosen: {
+                            root.expanded = false
+                            launcherProc.command = ["python3", root.helperScript, "lock"]
+                            launcherProc.running = true
+                        }
                     }
                 }
             }
@@ -590,15 +624,16 @@ Item {
                 font { family: Style.fontFamily; pixelSize: Style.heading; bold: true }
             }
             ListView {
+                id: picker
                 width: parent.width
-                height: Math.max(0, root.height - y - 16)
+                height: Math.max(0, root.height - y - 32)
                 clip: true
                 spacing: 6
                 model: root.sinks
                 ScrollBar.vertical: ScrollBar {}
                 delegate: Chip {
                     required property var modelData
-                    width: ListView.view.width
+                    width: ListView.view.width - 8
                     active: modelData.name === root.defaultSink
                     label: (active ? "✓  " : "") + modelData.label
                     onChosen: {
@@ -610,6 +645,11 @@ Item {
         }
     }
 
+    component Section: Text {
+        color: Style.muted
+        font { family: Style.fontFamily; pixelSize: 11; bold: true; letterSpacing: 0.6 }
+    }
+
     component Tile: Rectangle {
         id: tile
         required property string label
@@ -617,7 +657,7 @@ Item {
         property string status: !enabled ? "Unavailable" : active ? "On" : "Off"
         signal chosen()
         width: (parent.width - 10) / 2
-        height: 66
+        height: 54
         radius: 15
         Behavior on color { ColorAnimation { duration: Style.duration(Style.microMs) } }
         color: active ? Style.selected : Style.card

@@ -185,6 +185,9 @@ ShellRoot {
             }
             QuickControls {
                 id: controls
+                enabled: !hub.occupied && !powerDialog.expanded && !launcher.expanded && !dashboard.expanded
+                visible: enabled
+                onEnabledChanged: if (!enabled) expanded = false
                 railWidth: shell.railWidth
                 events: feed
                 instant: dashboard.reducedMotion
