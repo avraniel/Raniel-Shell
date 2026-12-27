@@ -68,7 +68,7 @@ ShellRoot {
             implicitWidth: shell.railWidth
             exclusiveZone: shell.railWidth
             color: "transparent"
-            WlrLayershell.namespace: "raniel-sidebar"
+            WlrLayershell.namespace: "dock"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {}
@@ -84,7 +84,7 @@ ShellRoot {
             anchors { top: true; left: true; right: true; bottom: true }
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.namespace: "raniel-shell"
+            WlrLayershell.namespace: "dock"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: hub.opened && !hub.pinned ? WlrKeyboardFocus.Exclusive
                 : hub.opened || launcher.expanded || powerDialog.expanded
