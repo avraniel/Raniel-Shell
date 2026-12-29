@@ -117,6 +117,13 @@ Plasma handles popups by default. When an application has an explicit `ShowPopup
 
 Hover at the bottom center to reveal the launcher. Click the search field to type. Use all arrow keys to move through app results, Enter to launch, Tab to cycle categories, and Escape to close. `Ctrl+Meta+Space` toggles the launcher through KDE KGlobalAccel with on-demand keyboard focus. The Settings tab reports whether KDE registered the shortcut or found a conflict. Raniel leaves other actions' bindings untouched. Moving outside for 380 ms also closes it. A Plasma panel at the bottom may compete for the same edge.
 
+**Kiro Linux shortcut conflict**
+
+If Variety opens instead of Raniel, run `python3 scripts/kiro-shortcut.py` from the checkout in a Plasma session to see both shortcut owners. To keep Raniel on Ctrl+Meta+Space and move the Kiro Variety selector to Ctrl+Meta+Shift+Space, run `python3 scripts/kiro-shortcut.py --apply`. Restart Raniel or sign out and back in if the launcher reported a conflict.
+
+This optional command creates a per-user desktop entry and leaves the packaged file unchanged. It refuses to overwrite a different local entry or take a key from an unrelated action. To undo, remove only the generated `kiro-kb-variety-selector.desktop` under `$XDG_DATA_HOME/applications` (normally `~/.local/share/applications`), then clear the Raniel binding and restore Variety’s default in KDE **System Settings → Shortcuts**.
+
+
 Star an app to add it to Favorites. Recent contains the last ten distinct apps requested through this launcher. Both lists store only desktop IDs in `$XDG_CONFIG_HOME/raniel-shell/launcher.ini` (normally `~/.config/raniel-shell/launcher.ini`). Remove that file after stopping the shell to clear both lists.
 
 Wallpapers browses images directly inside your XDG Pictures/Wallpapers folder and local and system wallpaper packages. Choose **+ Add folder** to include images directly inside another folder. Raniel remembers added folders across restarts. Scroll the mouse wheel over the gallery or use Right/Down for next and Left/Up for previous. After about 80 ms without another scroll step, Raniel applies the highlighted wallpaper so the desktop follows the selection; the **Apply wallpaper** button applies it immediately. Fast scrolling is coalesced to the latest selection while Plasma finishes an apply. This runs `plasma-apply-wallpaperimage`, changes the Plasma session wallpaper and may affect multiple displays. Closing the shell leaves that choice in place. Use Plasma desktop settings to restore the previous image.
