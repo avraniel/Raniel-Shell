@@ -29,6 +29,8 @@ STUB
 chmod +x "$runtime"/{qdbus6,curl,cava}
 echo 2 > "$runtime/current"
 export PATH="$runtime:$PATH"
+timeout 5 qs -p "$PWD/codex-review-test.qml" >"$runtime/review" 2>&1 || { cat "$runtime/review"; exit 1; }
+grep "Review passed" "$runtime/review" || { cat "$runtime/review"; exit 1; }
 timeout 10 qs -p "$PWD/smoke.qml" 2>&1 | tee "$runtime/output"
 test "$(wc -l < "$runtime/weather.calls")" -eq 1
 test "$(wc -l < "$runtime/audio.calls")" -eq 1

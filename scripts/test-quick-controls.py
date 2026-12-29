@@ -13,8 +13,22 @@ class QuickControlsTest(unittest.TestCase):
     def test_select_connected_output(self, run, sinks):
         self.assertFalse(controls.select_sink("disconnected"))
         run.assert_not_called()
+        run.side_effect = [(0, ""), (0, "b")]
         self.assertEqual(controls.select_sink("b"), "b")
-        run.assert_called_once_with(["pactl", "set-default-sink", "b"])
+        self.assertEqual(run.call_args_list[0].args[0], ["pactl", "set-default-sink", "b"])
+        run.side_effect = [(0, ""), (0, "a")]
+        self.assertFalse(controls.select_sink("b"))
+
+    @patch.object(controls.shutil, "which", return_value=True)
+    @patch.object(controls, "run_cmd")
+    def test_hotplug_and_missing_devices(self, run, which):
+        devices = '[{}, null, {"name":"a"}, {"name":"a"}, {"name":"usb-Topping_DX1"}]'
+        for data, expected in [(devices, ["a", "usb-Topping_DX1"]),
+                               ('[{"name":"a"}]', ["a"]), ("[]", []), ("bad", [])]:
+            run.side_effect = [(0, "a"), (0, data)]
+            self.assertEqual([s["name"] for s in controls.get_sinks()[0]], expected)
+        run.side_effect = [(1, ""), (1, "")]
+        self.assertFalse(controls.select_sink("gone"))
 
     @patch.object(controls.shutil, "which", return_value=True)
     @patch.object(controls, "run_cmd")

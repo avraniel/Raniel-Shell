@@ -22,6 +22,13 @@ Singleton {
         property bool followLock: false
         property bool stillLock: false
         property int intensity: 1
+        property bool widgetWifi: false
+        property bool widgetBluetooth: true
+        property bool widgetMic: true
+        property bool widgetBrightness: true
+        property bool widgetMedia: true
+        property bool widgetBattery: true
+        property bool widgetAudioOutputs: true
     }
 
     // Startup overrides last until the corresponding control is changed.
@@ -31,6 +38,13 @@ Singleton {
     readonly property int speed: Math.max(50, Math.min(200, saved.speed))
     readonly property int railWidth: Math.max(44, Math.min(72, saved.rail))
     readonly property bool showLabel: saved.label
+    readonly property bool showWifi: saved.widgetWifi
+    readonly property bool showBluetooth: saved.widgetBluetooth
+    readonly property bool showMic: saved.widgetMic
+    readonly property bool showBrightness: saved.widgetBrightness
+    readonly property bool showMedia: saved.widgetMedia
+    readonly property bool showBattery: saved.widgetBattery
+    readonly property bool showAudioOutputs: saved.widgetAudioOutputs
     readonly property int previewMs: Math.max(1500, Math.min(15000, saved.timeoutMs))
     readonly property bool dynamicAccent: saved.dynamic
     readonly property bool followLock: saved.followLock
@@ -113,6 +127,13 @@ Singleton {
         saved.followLock = false
         saved.stillLock = false
         saved.intensity = 1
+        saved.widgetWifi = false
+        saved.widgetBluetooth = true
+        saved.widgetMic = true
+        saved.widgetBrightness = true
+        saved.widgetMedia = true
+        saved.widgetBattery = true
+        saved.widgetAudioOutputs = true
         wallpaperPath = ""
         saved.sync()
         refreshAccent()

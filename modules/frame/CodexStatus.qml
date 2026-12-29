@@ -7,6 +7,9 @@ Rectangle {
     id: badge
     signal showTip(string label)
     signal hideTip()
+    property int pending: 0
+    signal reviewRequested()
+    onPendingChanged: if (pending) expanded = false
     property var usage: ({})
     property bool expanded: false
     onVisibleChanged: if (!visible) expanded = false
@@ -29,7 +32,7 @@ Rectangle {
         const name = minutes === 10080 ? "7d" : minutes % 60 === 0 ? minutes / 60 + "h" : minutes + "m"
         return name + " " + Math.floor(window.left) + "%"
     }
-    readonly property string tip: !usage.primary && !usage.secondary ? "Codex · No recent quota data"
+    readonly property string tip: pending ? "Codex · " + pending + " pending · Click to review" : !usage.primary && !usage.secondary ? "Codex · No recent quota data"
         : "Codex left " + detail(usage.primary) + " · " + detail(usage.secondary)
     onTipChanged: if (!expanded && hit.containsMouse) showTip(tip)
     Process {
@@ -75,6 +78,21 @@ Rectangle {
             }
         }
     }
+    Rectangle {
+        visible: badge.pending > 0
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: -5
+        anchors.rightMargin: -3
+        width: 18; height: 18; radius: 9
+        color: Style.accent
+        Text {
+            anchors.centerIn: parent
+            text: badge.pending > 9 ? "9+" : badge.pending
+            font { bold: true; pixelSize: 11 }
+            color: Style.ink
+        }
+    }
     MouseArea {
         id: hit
         anchors.fill: parent
@@ -89,6 +107,11 @@ Rectangle {
             if (badge.expanded) dismiss.restart()
             else badge.hideTip()
         }
-        onClicked: badge.expanded = !badge.expanded
+        onClicked: {
+            if (badge.pending) {
+                badge.hideTip()
+                badge.reviewRequested()
+            } else badge.expanded = !badge.expanded
+        }
     }
 }

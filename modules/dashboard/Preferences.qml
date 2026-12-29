@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
 import "../core"
 import "../productivity"
 
@@ -7,6 +8,7 @@ Flickable {
     id: prefs
     objectName: "appearanceScroll"
     clip: true
+    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
     contentWidth: width
     contentHeight: layout.height
     boundsBehavior: Flickable.StopAtBounds
@@ -60,25 +62,14 @@ Flickable {
             color: Style.muted
             font { family: Style.fontFamily; pixelSize: Style.small }
         }
-        Grid {
+        component Options: Grid {
+            id: options
+            required property var entries
+            property bool compact: false
             columns: prefs.narrow ? 1 : 2
             spacing: Style.gap
             Repeater {
-                model: [
-                    { key: "palette", title: "Theme", labels: ["Cyberpunk Red", "Minimal Black", "Glass", "Snow White"] },
-                    { key: "preset", title: "Motion", labels: ["Classic", "Fluid", "Elastic", "Minimal"] },
-                    { key: "speed", title: "Animation speed", labels: ["0.75×", "1×", "1.25×", "1.5×"], values: [75,100,125,150] },
-                    { key: "reduce", title: "Reduced motion", labels: ["Off", "On"], values: [false,true] },
-                    { key: "thickness", title: "Frame thickness", labels: ["4 px","8 px","12 px"], values: [4,8,12] },
-                    { key: "rounding", title: "Corner radius", labels: ["12 px","22 px","30 px"], values: [12,22,30] },
-                    { key: "rail", title: "Sidebar width", labels: ["44 px","52 px","64 px"], values: [44,52,64] },
-                    { key: "label", title: "Desktop label", labels: ["Hide","Show"], values: [false,true] },
-                    { key: "timeoutMs", title: "Notification preview", labels: ["3 s","4.5 s","7 s","10 s"], values: [3000,4500,7000,10000] },
-                    { key: "dynamic", title: "Wallpaper accent", labels: ["Off","On"], values: [false,true] },
-                    { key: "followLock", title: "Lock screen wallpaper", labels: ["Off","Follow desktop"], values: [false,true] },
-                    { key: "stillLock", title: "Video wallpaper", labels: ["Live (muted)","Still frame"], values: [false,true] },
-                    { key: "intensity", title: "Tint intensity", labels: ["Subtle","Balanced","Vivid"], values: [0,1,2] }
-                ]
+                model: options.entries
                 Rectangle {
                     id: group
                     required property var modelData
@@ -86,20 +77,26 @@ Flickable {
                         palette: Style.theme, preset: Style.motion, speed: Style.speed,
                         reduce: Style.reduced, thickness: Style.border, rounding: Style.corner,
                         rail: Style.railWidth, label: Style.showLabel, timeoutMs: Style.previewMs,
-                        stillLock: Style.stillLock, followLock: Style.followLock, dynamic: Style.dynamicAccent, intensity: Style.accentIntensity
+                        stillLock: Style.stillLock, followLock: Style.followLock, dynamic: Style.dynamicAccent, intensity: Style.accentIntensity,
+                        widgetWifi: Style.showWifi, widgetBluetooth: Style.showBluetooth,
+                        widgetMic: Style.showMic, widgetBrightness: Style.showBrightness,
+                        widgetMedia: Style.showMedia, widgetBattery: Style.showBattery,
+                        widgetAudioOutputs: Style.showAudioOutputs
                     })[modelData.key]
                     width: prefs.narrow ? prefs.width : Math.floor((prefs.width - Style.gap) / 2)
-                    height: 70; radius: Math.min(Style.radius, 16)
+                    height: options.compact ? 44 : 70; radius: Math.min(Style.radius, 16)
                     color: Style.card
                     Text {
-                        x: 13; y: 8
+                        x: 13; y: options.compact ? (parent.height - height) / 2 : 8
+                        width: parent.width - (options.compact ? 138 : 26)
+                        elide: Text.ElideRight
                         text: group.modelData.key === "followLock" && Style.followLock && Style.lockStatus
                             ? "Lock screen · " + Style.lockStatus : group.modelData.title; color: Style.muted
                         font { family: Style.fontFamily; pixelSize: Style.small; bold: true }
                     }
                     Row {
-                        x: 6; y: 29
-                        width: parent.width - 12
+                        x: parent.width - width - 6; y: options.compact ? 5 : 29
+                        width: options.compact ? 114 : parent.width - 12
                         Repeater {
                             model: group.modelData.labels
                             Rectangle {
@@ -133,6 +130,47 @@ Flickable {
                     }
                 }
             }
+        }
+        Options {
+            entries: [
+                    { key: "palette", title: "Theme", labels: ["Cyberpunk Red", "Minimal Black", "Glass", "Snow White"] },
+                    { key: "preset", title: "Motion", labels: ["Classic", "Fluid", "Elastic", "Minimal"] },
+                    { key: "speed", title: "Animation speed", labels: ["0.75×", "1×", "1.25×", "1.5×"], values: [75,100,125,150] },
+                    { key: "reduce", title: "Reduced motion", labels: ["Off", "On"], values: [false,true] },
+                    { key: "thickness", title: "Frame thickness", labels: ["4 px","8 px","12 px"], values: [4,8,12] },
+                    { key: "rounding", title: "Corner radius", labels: ["12 px","22 px","30 px"], values: [12,22,30] },
+                    { key: "rail", title: "Sidebar width", labels: ["44 px","52 px","64 px"], values: [44,52,64] },
+                    { key: "label", title: "Desktop label", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "timeoutMs", title: "Notification preview", labels: ["3 s","4.5 s","7 s","10 s"], values: [3000,4500,7000,10000] },
+                    { key: "dynamic", title: "Wallpaper accent", labels: ["Off","On"], values: [false,true] },
+                    { key: "followLock", title: "Lock screen wallpaper", labels: ["Off","Follow desktop"], values: [false,true] },
+                    { key: "stillLock", title: "Video wallpaper", labels: ["Live (muted)","Still frame"], values: [false,true] },
+                    { key: "intensity", title: "Tint intensity", labels: ["Subtle","Balanced","Vivid"], values: [0,1,2] }
+            ]
+        }
+        Text {
+            text: "Quick Controls & Widgets"
+            color: Style.accent
+            font { family: Style.fontFamily; pixelSize: Style.small; bold: true }
+        }
+        Text {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: "Wi-Fi starts hidden. Changes save automatically."
+            color: Style.muted
+            font { family: Style.fontFamily; pixelSize: Style.small }
+        }
+        Options {
+            compact: true
+            entries: [
+                    { key: "widgetWifi", title: "Wi-Fi", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetBluetooth", title: "Bluetooth", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetMic", title: "Microphone", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetBrightness", title: "Brightness", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetMedia", title: "Media player", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetBattery", title: "Battery", labels: ["Hide","Show"], values: [false,true] },
+                    { key: "widgetAudioOutputs", title: "Audio outputs", labels: ["Hide","Show"], values: [false,true] }
+            ]
         }
         Loader {
             id: hubSettings

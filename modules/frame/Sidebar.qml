@@ -8,6 +8,8 @@ import Quickshell.Services.UPower
 Item {
     id: rail
     required property Workspaces workspaces
+    property int approvalCount: 0
+    signal reviewRequested(real centerY)
     signal powerRequested()
     signal logoClicked()
     signal desktopHovered(int number, real centerY)
@@ -152,6 +154,8 @@ Item {
     }
     CodexStatus {
         id: codex
+        pending: rail.approvalCount
+        onReviewRequested: rail.reviewRequested(y + height / 2)
         anchors.horizontalCenter: parent.horizontalCenter
         y: workspacePanel.y + workspacePanel.height + 10
         visible: y + height + 6 <= statusColumn.y - 44
@@ -230,6 +234,7 @@ Item {
             font { pixelSize: Style.heading; bold: true }
         }
         StatusIcon {
+            visible: Style.showWifi
             available: Networking.backend !== NetworkBackendType.None
             iconName: Networking.wifiEnabled ? "network-wireless" : "network-wireless-offline"
             fallback: Networking.wifiEnabled ? "WiFi" : "Off"
@@ -270,7 +275,9 @@ Item {
         Image {
             id: icon
             anchors.centerIn: parent
-            sourceSize: Qt.size(20, 20)
+            width: 18; height: 18
+            fillMode: Image.PreserveAspectFit
+            sourceSize: Qt.size(width, height)
             Behavior on opacity { NumberAnimation { duration: Style.duration(Style.microMs) } }
             opacity: status === Image.Ready ? 1 : 0
             source: parent.available ? Quickshell.iconPath(parent.iconName) : ""

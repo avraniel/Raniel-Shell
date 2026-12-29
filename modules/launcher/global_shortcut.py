@@ -58,6 +58,17 @@ def owns_requested_key(sequences):
     return False
 
 
+def active_output(bus):
+    """Use KWin's focused output. Screen enumeration order can differ from focus."""
+    try:
+        reply = bus.call_sync('org.kde.KWin', '/KWin', 'org.kde.KWin',
+                              'activeOutputName', None, GLib.VariantType.new('(s)'),
+                              Gio.DBusCallFlags.NO_AUTO_START, 250, None)
+        return reply.unpack()[0]
+    except GLib.Error:
+        return ''  # Older Plasma versions have no activeOutputName method.
+
+
 def main():
     global COMPONENT, ACTION, ACTION_ID
     hub = sys.argv[1:] == ["--hub"]
@@ -127,7 +138,7 @@ def main():
         if now - last_press_us < 180_000:
             return
         last_press_us = now
-        emit('pressed')
+        emit('pressed', output='' if hub else active_output(bus))
 
     def pressed(_connection, _sender, _path, _interface, _signal, parameters, _data):
         action, _options = parameters.unpack()
