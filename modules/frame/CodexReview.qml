@@ -24,7 +24,8 @@ Rectangle {
     }
     visible: opened
     width: Math.min(420, parent.width - x - 12)
-    height: Math.min(parent.height - 32, body.implicitHeight + 82)
+    height: Math.min(parent.height - 32, body.implicitHeight + 82 + footerHeight)
+    readonly property int footerHeight: card ? 48 : 0
     radius: 18
     color: Style.surface
     border.color: Style.accent
@@ -77,7 +78,7 @@ Rectangle {
         id: scroll
         x: 16; y: 58
         width: parent.width - 32
-        height: parent.height - 74
+        height: parent.height - 74 - panel.footerHeight
         contentWidth: width
         contentHeight: body.implicitHeight
         clip: true
@@ -121,28 +122,32 @@ Rectangle {
                     text: panel.card?.command ?? ""
                 }
             }
-            Row {
-                visible: !!panel.card
-                width: parent.width
-                spacing: 8
-                Action {
-                    width: (parent.width - 8) / 2
-                    label: "Decline"
-                    onClicked: panel.submit("decline")
-                }
-                Action {
-                    width: (parent.width - 8) / 2
-                    label: "Approve once"
-                    objectName: "approveOnce"
-                    primary: true
-                    onClicked: panel.submit("accept")
-                }
-            }
+        }
+    }
+    Row {
+        visible: !!panel.card
+        x: 16
+        y: panel.height - 50
+        width: panel.width - 32
+        spacing: 8
+        Action {
+            objectName: "negativeDecision"
+            width: (parent.width - 8) / 2
+            label: panel.card?.negative === "cancel" ? "Stop turn" : "Decline"
+            onClicked: panel.submit(panel.card.negative)
+        }
+        Action {
+            width: (parent.width - 8) / 2
+            label: "Approve once"
+            objectName: "approveOnce"
+            primary: true
+            onClicked: panel.submit("accept")
         }
     }
     function submit(decision: string) {
         if (!opened || !card) return
         opened = false
         decide(token, decision)
+        console.info("Codex review submitted from sidebar")
     }
 }

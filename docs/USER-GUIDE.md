@@ -211,8 +211,8 @@ Fusion uses original QML. The reference video and third-party assets are exclude
 
 ### Codex approval badge
 
-The Codex icon shows a pending count on each monitor. Click it from any virtual desktop to review a command, working directory, environment, and request reason. **Approve once** permits only that request. **Decline** rejects it. **Close** leaves the request pending. The quota view returns when the queue clears.
+The Codex icon shows a pending count on each monitor. Click it from any virtual desktop to review a command, working directory, environment, and request reason. **Approve once** permits only that request. **Decline** rejects it when available. When Codex only offers cancellation, **Stop turn** stops the whole turn. **Close** leaves the request pending. The quota view returns when the queue clears.
 
-This feature needs the local Codex app-server daemon and Python 3.11+ with the `websockets.asyncio` client (Arch package `python-websockets`). The shell checks loaded thread metadata every three seconds and rejoins threads waiting for approval to receive pending requests. It does not start the daemon or change approval policy. Command details appear on the clicked monitor, so take care while screen sharing.
+This feature needs the local Codex app-server daemon and Python 3.11+ with the `websockets.asyncio` client (Arch package `python-websockets`). The shell checks loaded thread metadata every second and rejoins threads waiting for approval to receive pending requests. It does not start the daemon or change approval policy. Command details appear on the clicked monitor, so take care while screen sharing.
 
 Use the original Codex prompt for file edits, additional permissions, or any request the server cannot replay with complete command details. The listener never grants persistent permissions. If the daemon is unavailable, the existing quota display still works.

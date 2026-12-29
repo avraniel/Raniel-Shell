@@ -30,6 +30,18 @@ class ApprovalTest(unittest.TestCase):
         new = self.box.pending["a", 17]["token"]
         self.assertEqual(self.box.decide(dict(token=new, decision="decline"))["result"]["decision"], "decline")
 
+    def test_live_cli_accept_cancel_choices(self):
+        for decision in ("accept", "cancel"):
+            self.box.clear("a")
+            self.box.waiting.add("a")
+            self.params["availableDecisions"] = ["accept", {"acceptWithExecpolicyAmendment": {}}, "cancel"]
+            self.box.event(self.request)
+            card = self.box.pending["a", 17]
+            self.assertEqual(card["negative"], "cancel")
+            self.assertIsNone(self.box.decide(dict(token=card["token"], decision="decline")))
+            reply = self.box.decide(dict(token=card["token"], decision=decision))
+            self.assertEqual(reply["result"]["decision"], decision)
+
     def test_unsupported(self):
         for extra in [dict(command=""), dict(command="pwd\u202e"), dict(kind="writeStdin"),
                       dict(additionalPermissions={"network": True}), dict(availableDecisions=["cancel"])]:

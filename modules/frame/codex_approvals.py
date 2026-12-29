@@ -14,16 +14,19 @@ def review(params):
     cwd = params.get("cwd")
     reason = params.get("reason") or ""
     choices = params.get("availableDecisions")
+    if choices is None:
+        choices = ["accept", "decline"]
+    negative = "decline" if "decline" in choices else "cancel" if "cancel" in choices else None
     if (params.get("kind", "command") not in ("command", "humanCommand")
             or params.get("additionalPermissions") or params.get("networkApprovalContext")
             or not command or not cwd or not params.get("threadId")
-            or (choices is not None and not all(x in choices for x in ("accept", "decline")))):
+            or "accept" not in choices or not negative):
         return None
     for value in (command, cwd, reason):
         if not isinstance(value, str) or len(value) > 8192 or any(
                 unicodedata.category(c) in ("Cf", "Cc") and c not in "\n\t" for c in value):
             return None
-    return dict(command=command, cwd=cwd, reason=reason, thread=params["threadId"],
+    return dict(negative=negative, command=command, cwd=cwd, reason=reason, thread=params["threadId"],
                 environment=params.get("environmentId") or "Local", token=secrets.token_hex(16))
 
 
@@ -54,10 +57,11 @@ class Inbox:
 
     def decide(self, click):
         decision = click.get("decision")
-        if decision not in ("accept", "decline"):
+        if decision not in ("accept", "decline", "cancel"):
             return
         for key, card in list(self.pending.items()):
-            if card["token"] == click.get("token") and key[0] in self.waiting:
+            if (card["token"] == click.get("token") and key[0] in self.waiting
+                    and decision in ("accept", card["negative"])):
                 self.sent.add(key)
                 del self.pending[key]
                 return {"id": key[1], "result": {"decision": decision}}
@@ -67,6 +71,8 @@ class Inbox:
         count = len(cards) + len(self.waiting - {c["thread"] for c in cards})
         state = dict(count=count, cards=cards)
         if state != self.last:
+            if cards and not (self.last or {}).get("cards"):
+                print("Codex review ready", file=sys.stderr, flush=True)
             print(json.dumps(state), flush=True)
             self.last = state
 
@@ -118,7 +124,7 @@ async def watch(socket, reader):
                         elif thread in inbox.waiting:
                             inbox.clear(thread)
                             await request("thread/unsubscribe", dict(threadId=thread))
-                    next_poll = time.monotonic() + 3
+                    next_poll = time.monotonic() + 1
                 inbox.publish()
                 if click.done():
                     line = click.result()
