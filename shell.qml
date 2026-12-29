@@ -13,6 +13,17 @@ import "modules/launcher"
 
 ShellRoot {
     id: shell
+    property var codexInbox: ({count: 0, cards: []})
+    Process {
+        id: approvals
+        running: true
+        stdinEnabled: true
+        command: ["python3", "-B", decodeURIComponent(Qt.resolvedUrl("modules/frame/codex_approvals.py").toString().slice(7))]
+        stdout: SplitParser {
+            onRead: line => shell.codexInbox = JSON.parse(line)
+        }
+        onExited: shell.codexInbox = {count: 0, cards: []}
+    }
     readonly property alias hubModel: productivity
     HubStore { id: productivity }
     readonly property int railWidth: Style.railWidth
@@ -72,7 +83,7 @@ ShellRoot {
             implicitWidth: shell.railWidth
             exclusiveZone: shell.railWidth
             color: "transparent"
-            WlrLayershell.namespace: "raniel-sidebar"
+            WlrLayershell.namespace: "dock"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {}
@@ -88,7 +99,7 @@ ShellRoot {
             anchors { top: true; left: true; right: true; bottom: true }
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.namespace: "raniel-shell"
+            WlrLayershell.namespace: "dock"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: hub.opened && !hub.pinned ? WlrKeyboardFocus.Exclusive
                 : hub.opened || launcher.expanded || powerDialog.expanded
@@ -107,6 +118,14 @@ ShellRoot {
                 Sidebar {
                     anchors.fill: parent
                     workspaces: desktops
+                    approvalCount: shell.codexInbox.count
+                    onReviewRequested: centerY => {
+                        if (review.opened) review.opened = false
+                        else {
+                            review.centerY = centerY
+                            review.show()
+                        }
+                    }
                     onPowerRequested: powerDialog.expanded = true
                     onLogoClicked: launcher.expanded = !launcher.expanded
                     onDesktopHovered: (number, centerY) => pagerPopup.show(number, centerY)
@@ -122,10 +141,24 @@ ShellRoot {
                 }
             }
 
+            CodexReview {
+                id: review
+                property real centerY: 0
+                x: shell.railWidth + 6
+                y: Math.min(parent.height - height - 12, Math.max(12, centerY - height / 2))
+                inbox: shell.codexInbox
+                enabled: !powerDialog.expanded && !hub.occupied && !launcher.expanded && !dashboard.expanded
+                onEnabledChanged: if (!enabled) opened = false
+                onDecide: (token, decision) => {
+                    if (approvals.running) approvals.write(JSON.stringify({token, decision}) + "\n")
+                }
+            }
+
             // Decorative shoulders and the desktop border pass clicks through.
             mask: OverlayMask {
                 hubPanel: hub
                 sidebar: rail
+                reviewPanel: review
                 rightPanel: notices
                 leftPanel: controls
                 topPanel: dashboard

@@ -9,10 +9,19 @@ Region {
     required property var topPanel
     required property var bottomPanel
     property var hubPanel: null
+    property var reviewPanel: null
     property var powerMenu: null
     property var pagerPreview: null
 
     item: mask.powerMenu?.expanded ? mask.powerMenu : mask.sidebar
+    Region {
+        intersection: Intersection.Combine
+        x: mask.reviewPanel?.x ?? 0
+        y: Math.round(mask.reviewPanel?.y ?? 0)
+        width: mask.reviewPanel?.visible ? mask.reviewPanel.width : 0
+        height: mask.reviewPanel?.visible ? Math.round(mask.reviewPanel.height) : 0
+        radius: mask.reviewPanel?.radius ?? 0
+    }
     Region {
         intersection: Intersection.Combine
         x: mask.rightPanel.x

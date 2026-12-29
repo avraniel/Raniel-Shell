@@ -8,6 +8,8 @@ import Quickshell.Services.UPower
 Item {
     id: rail
     required property Workspaces workspaces
+    property int approvalCount: 0
+    signal reviewRequested(real centerY)
     signal powerRequested()
     signal logoClicked()
     signal desktopHovered(int number, real centerY)
@@ -152,6 +154,8 @@ Item {
     }
     CodexStatus {
         id: codex
+        pending: rail.approvalCount
+        onReviewRequested: rail.reviewRequested(y + height / 2)
         anchors.horizontalCenter: parent.horizontalCenter
         y: workspacePanel.y + workspacePanel.height + 10
         visible: y + height + 6 <= statusColumn.y - 44
