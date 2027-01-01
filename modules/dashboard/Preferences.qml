@@ -75,6 +75,7 @@ Flickable {
                     { key: "label", title: "Desktop label", labels: ["Hide","Show"], values: [false,true] },
                     { key: "timeoutMs", title: "Notification preview", labels: ["3 s","4.5 s","7 s","10 s"], values: [3000,4500,7000,10000] },
                     { key: "dynamic", title: "Wallpaper accent", labels: ["Off","On"], values: [false,true] },
+                    { key: "primaryPopups", title: "Notification popups", labels: ["Primary monitor","All monitors"], values: [true,false] },
                     { key: "followLock", title: "Lock screen wallpaper", labels: ["Off","Follow desktop"], values: [false,true] },
                     { key: "stillLock", title: "Video wallpaper", labels: ["Live (muted)","Still frame"], values: [false,true] },
                     { key: "intensity", title: "Tint intensity", labels: ["Subtle","Balanced","Vivid"], values: [0,1,2] }
@@ -85,7 +86,7 @@ Flickable {
                     readonly property var current: ({
                         palette: Style.theme, preset: Style.motion, speed: Style.speed,
                         reduce: Style.reduced, thickness: Style.border, rounding: Style.corner,
-                        rail: Style.railWidth, label: Style.showLabel, timeoutMs: Style.previewMs,
+                        rail: Style.railWidth, label: Style.showLabel, timeoutMs: Style.previewMs, primaryPopups: Style.primaryPopups,
                         stillLock: Style.stillLock, followLock: Style.followLock, dynamic: Style.dynamicAccent, intensity: Style.accentIntensity
                     })[modelData.key]
                     width: prefs.narrow ? prefs.width : Math.floor((prefs.width - Style.gap) / 2)

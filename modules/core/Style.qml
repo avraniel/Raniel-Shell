@@ -18,6 +18,7 @@ Singleton {
         property int rail: 52
         property bool label: true
         property int timeoutMs: 4500
+        property bool primaryPopups: true
         property bool dynamic: true
         property bool followLock: false
         property bool stillLock: false
@@ -31,6 +32,7 @@ Singleton {
     readonly property int speed: Math.max(50, Math.min(200, saved.speed))
     readonly property int railWidth: Math.max(44, Math.min(72, saved.rail))
     readonly property bool showLabel: saved.label
+    readonly property bool primaryPopups: saved.primaryPopups
     readonly property int previewMs: Math.max(1500, Math.min(15000, saved.timeoutMs))
     readonly property bool dynamicAccent: saved.dynamic
     readonly property bool followLock: saved.followLock
@@ -109,6 +111,7 @@ Singleton {
         saved.rail = 52
         saved.label = true
         saved.timeoutMs = 4500
+        saved.primaryPopups = true
         saved.dynamic = true
         saved.followLock = false
         saved.stillLock = false

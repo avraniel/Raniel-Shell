@@ -13,6 +13,43 @@ import "modules/launcher"
 
 ShellRoot {
     id: shell
+    property string primaryOutput: ""
+    readonly property var popupScreen: Quickshell.screens.find(s => s.name === primaryOutput)
+        ?? Quickshell.screens.find(s => s.x === 0 && s.y === 0) ?? Quickshell.screens[0]
+
+    // Plasma can change output priority without changing screen geometry.
+    FileView {
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/kwinoutputconfig.json"
+        watchChanges: true
+        onFileChanged: refreshOutput.restart()
+    }
+    Connections {
+        target: Quickshell
+        function onScreensChanged() { refreshOutput.restart() }
+    }
+    Timer {
+        id: refreshOutput
+        interval: 300
+        onTriggered: {
+            if (outputQuery.running) restart()
+            else outputQuery.running = true
+        }
+    }
+    Process {
+        id: outputQuery
+        command: ["kscreen-doctor", "-j"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const outputs = JSON.parse(text).outputs
+                    shell.primaryOutput = outputs.find(o => o.enabled && o.priority === 1)?.name ?? ""
+                } catch (error) {
+                    shell.primaryOutput = ""
+                }
+            }
+        }
+    }
     readonly property alias hubModel: productivity
     HubStore { id: productivity }
     readonly property int railWidth: Style.railWidth
@@ -181,7 +218,7 @@ ShellRoot {
                 visible: !hub.occupied
                 enabled: !hub.occupied
                 events: feed
-                previewEnabled: !hub.occupied && overlay.modelData === Quickshell.screens[0]
+                previewEnabled: !hub.occupied && (!Style.primaryPopups || overlay.modelData === shell.popupScreen)
             }
             QuickControls {
                 id: controls
